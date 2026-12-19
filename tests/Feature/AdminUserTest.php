@@ -7,6 +7,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed();
+    $this->actingAs(User::factory()->create(['role' => 'Admin', 'status' => 'Active']));
 });
 
 test('admin user list searches database records', function () {

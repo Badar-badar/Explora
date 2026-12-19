@@ -1,12 +1,14 @@
 <?php
 
 use App\Models\SiteSetting;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed();
+    $this->actingAs(User::factory()->create(['role' => 'Admin', 'status' => 'Active']));
 });
 
 test('admin can save settings and the public layout uses site identity values', function () {

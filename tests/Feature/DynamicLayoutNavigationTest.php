@@ -28,7 +28,7 @@ test('admin sidebar badges and account header reflect current data and user', fu
         'enable_ai' => true,
         'show_upcoming' => true,
     ]);
-    $admin = User::factory()->create(['name' => 'Morgan Admin', 'email' => 'morgan@example.test']);
+    $admin = User::factory()->create(['name' => 'Morgan Admin', 'email' => 'morgan@example.test', 'role' => 'Admin', 'status' => 'Active']);
 
     $this->actingAs($admin)->get(route('admin.mobiles'))
         ->assertOk()

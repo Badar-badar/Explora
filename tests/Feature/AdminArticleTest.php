@@ -1,9 +1,14 @@
 <?php
 
 use App\Models\Article;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs(User::factory()->create(['role' => 'Admin', 'status' => 'Active']));
+});
 
 test('admin can create an article as a draft and publish it later', function () {
     $this->post(route('admin.blogs.store'), [

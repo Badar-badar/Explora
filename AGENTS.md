@@ -108,3 +108,12 @@
 - Connected the public brand dropdown and footer brand/category sections to active database records; kept upcoming/AI links controlled by saved site settings.
 - Updated admin sidebar branding, AI prompt tip, navigation badges, page heading, and profile display to use site settings, live counts, and the current authenticated user when present. Removed the fake notification indicator and corrected profile menu destinations.
 - Added feature coverage for public brand/category links and dynamic admin identity/counts. Full suite passed: 36 tests, 136 assertions. PHP syntax and Blade compilation checks passed.
+
+### 2026-12-19 — Admin authentication and role authorization
+
+- Added session login/logout routes and a validated login request/view; limited login to Active Admin and Editor accounts and throttled login submissions.
+- Protected all admin routes with authentication. Admins retain full admin access; Editors can access only Blogs and Comments. Added role middleware and immediate session invalidation for accounts changed to inactive.
+- Made the admin navigation and profile menu reflect Editor permissions. Added the interactive `admin:create` Artisan command to create or promote an administrator without a default application password.
+- Updated admin feature fixtures to authenticate and added coverage for guest redirect, Admin/Editor permissions, rejected inactive/ordinary accounts, logout, and blocked-session revocation.
+- Full test suite passed: 41 tests, 169 assertions. Route registration, command discovery, PHP syntax, and Blade compilation checks passed. No schema change was needed.
+- Ignored generated compiled Blade files so view/test checks do not leave cache artifacts in the worktree.

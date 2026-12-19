@@ -1,12 +1,14 @@
 <?php
 
 use App\Models\AiPrompt;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed();
+    $this->actingAs(User::factory()->create(['role' => 'Admin', 'status' => 'Active']));
 });
 
 test('admin can create prompts and active prompts appear on the AI page', function () {

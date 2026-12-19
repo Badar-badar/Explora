@@ -38,8 +38,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('admin.layout.app', function ($view) {
-            $view->with('navGroups', app(AdminNavigationRepository::class)->groups());
-            $view->with('adminUser', auth()->user());
+            $adminUser = auth()->user();
+            $view->with('navGroups', app(AdminNavigationRepository::class)->groups($adminUser));
+            $view->with('adminUser', $adminUser);
             $view->with('siteSettings', app(SiteSettingRepository::class)->publicValues());
             $view->with('activePromptCount', \App\Models\AiPrompt::where('is_active', true)->count());
         });

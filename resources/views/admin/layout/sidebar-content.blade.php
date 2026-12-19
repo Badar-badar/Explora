@@ -50,14 +50,16 @@
             <i data-lucide="sparkles" class="h-4 w-4 text-[var(--admin-sidebar-active)]"></i> Pro tips
         </div>
         <p class="mt-1.5 text-[11px] text-white/60 leading-relaxed">
-            @if($siteSettings['enable_ai'] ?? true)
+            @if($adminUser?->role === 'Editor')
+                Edit and moderate published guides and reader comments.
+            @elseif($siteSettings['enable_ai'] ?? true)
                 {{ $activePromptCount }} active suggestions are available on the AI Assistant page.
             @else
                 The AI Assistant is disabled in public site settings.
             @endif
         </p>
-        <a href="{{ ($siteSettings['enable_ai'] ?? true) ? route('admin.prompts') : route('admin.settings') }}" class="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--admin-sidebar-active)] hover:underline text-decoration-none">
-            {{ ($siteSettings['enable_ai'] ?? true) ? 'Configure prompts' : 'Enable AI assistant' }} <i data-lucide="arrow-up-right" class="h-3 w-3"></i>
+        <a href="{{ $adminUser?->role === 'Editor' ? route('admin.blogs') : (($siteSettings['enable_ai'] ?? true) ? route('admin.prompts') : route('admin.settings')) }}" class="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--admin-sidebar-active)] hover:underline text-decoration-none">
+            {{ $adminUser?->role === 'Editor' ? 'Manage articles' : (($siteSettings['enable_ai'] ?? true) ? 'Configure prompts' : 'Enable AI assistant') }} <i data-lucide="arrow-up-right" class="h-3 w-3"></i>
         </a>
     </div>
 

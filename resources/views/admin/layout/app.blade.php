@@ -117,21 +117,13 @@
                     <ul class="dropdown-menu dropdown-menu-end shadow-lg border border-zinc-100 rounded-xl p-1.5 w-56 mt-2">
                         <li><span class="dropdown-header text-zinc-500 font-semibold text-xs px-2 py-1.5">My Account</span></li>
                         <li><hr class="dropdown-divider my-1 border-zinc-100"></li>
-                        <li>
-                            <a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 border-0 text-decoration-none" href="{{ route('admin.users') }}">
-                                <i data-lucide="user" class="h-4 w-4 text-zinc-400"></i> Users
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 border-0 text-decoration-none" href="{{ route('admin.settings') }}">
-                                <i data-lucide="settings" class="h-4 w-4 text-zinc-400"></i> Settings
-                            </a>
-                        </li>
+                        @if($adminUser?->role === 'Admin')
+                            <li><a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 border-0 text-decoration-none" href="{{ route('admin.users') }}"><i data-lucide="user" class="h-4 w-4 text-zinc-400"></i> Users</a></li>
+                            <li><a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 border-0 text-decoration-none" href="{{ route('admin.settings') }}"><i data-lucide="settings" class="h-4 w-4 text-zinc-400"></i> Settings</a></li>
+                        @endif
                         <li><hr class="dropdown-divider my-1 border-zinc-100"></li>
                         <li>
-                            <a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 border-0 text-decoration-none" href="{{ route('home') }}">
-                                <i data-lucide="external-link" class="h-4 w-4 text-red-400"></i> View public site
-                            </a>
+                            <form method="POST" action="{{ route('logout') }}">@csrf<button class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 border-0 text-decoration-none"><i data-lucide="log-out" class="h-4 w-4 text-red-400"></i> Sign out</button></form>
                         </li>
                     </ul>
                 </div>

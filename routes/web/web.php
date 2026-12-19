@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\SpecificationController;
 use App\Http\Controllers\Admin\AiPromptController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\SiteSettingController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AiPromptController as PublicAiPromptController;
 use App\Http\Controllers\MobileController as PublicMobileController;
 use App\Repositories\BrandRepository;
@@ -93,58 +94,67 @@ Route::get('/price/{range}', function (string $range) {
     ]);
 })->name('price');
 
-Route::prefix('admin')->group(function () {
-    Route::get('/', function () {
-        return view('admin.admin', ['title' => 'Admin Dashboard']);
-    })->name('admin');
+Route::get('/login', [AuthController::class, 'create'])->name('login');
+Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
+Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 
-    Route::get('/mobiles', [MobileController::class, 'index'])->name('admin.mobiles');
-    Route::get('/mobiles/create', [MobileController::class, 'create'])->name('admin.mobiles.create');
-    Route::post('/mobiles', [MobileController::class, 'store'])->name('admin.mobiles.store');
-    Route::get('/mobiles/{mobile:slug}/edit', [MobileController::class, 'edit'])->name('admin.mobiles.edit');
-    Route::put('/mobiles/{mobile:slug}', [MobileController::class, 'update'])->name('admin.mobiles.update');
-    Route::delete('/mobiles/{mobile:slug}', [MobileController::class, 'destroy'])->name('admin.mobiles.destroy');
+Route::prefix('admin')->middleware('auth')->group(function () {
+    Route::middleware('role:Admin')->group(function () {
+        Route::get('/', function () {
+            return view('admin.admin', ['title' => 'Admin Dashboard']);
+        })->name('admin');
 
-    Route::get('/brands', [BrandController::class, 'index'])->name('admin.brands');
-    Route::post('/brands', [BrandController::class, 'store'])->name('admin.brands.store');
-    Route::get('/brands/{brand:slug}/edit', [BrandController::class, 'edit'])->name('admin.brands.edit');
-    Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('admin.brands.update');
-    Route::delete('/brands/{brand}', [BrandController::class, 'destroy'])->name('admin.brands.destroy');
+        Route::get('/mobiles', [MobileController::class, 'index'])->name('admin.mobiles');
+        Route::get('/mobiles/create', [MobileController::class, 'create'])->name('admin.mobiles.create');
+        Route::post('/mobiles', [MobileController::class, 'store'])->name('admin.mobiles.store');
+        Route::get('/mobiles/{mobile:slug}/edit', [MobileController::class, 'edit'])->name('admin.mobiles.edit');
+        Route::put('/mobiles/{mobile:slug}', [MobileController::class, 'update'])->name('admin.mobiles.update');
+        Route::delete('/mobiles/{mobile:slug}', [MobileController::class, 'destroy'])->name('admin.mobiles.destroy');
 
-    Route::get('/categories', [CategoryController::class, 'index'])->name('admin.categories');
-    Route::post('/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
-    Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
-    Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
+        Route::get('/brands', [BrandController::class, 'index'])->name('admin.brands');
+        Route::post('/brands', [BrandController::class, 'store'])->name('admin.brands.store');
+        Route::get('/brands/{brand:slug}/edit', [BrandController::class, 'edit'])->name('admin.brands.edit');
+        Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('admin.brands.update');
+        Route::delete('/brands/{brand}', [BrandController::class, 'destroy'])->name('admin.brands.destroy');
 
-    Route::get('/specifications', [SpecificationController::class, 'index'])->name('admin.specifications');
-    Route::post('/specifications', [SpecificationController::class, 'store'])->name('admin.specifications.store');
-    Route::get('/specifications/{slug}/edit', [SpecificationController::class, 'edit'])->name('admin.specifications.edit');
-    Route::put('/specifications/{specification:slug}', [SpecificationController::class, 'update'])->name('admin.specifications.update');
-    Route::delete('/specifications/{specification:slug}', [SpecificationController::class, 'destroy'])->name('admin.specifications.destroy');
+        Route::get('/categories', [CategoryController::class, 'index'])->name('admin.categories');
+        Route::post('/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+        Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
 
-    Route::get('/blogs', [ArticleController::class, 'index'])->name('admin.blogs');
-    Route::get('/blogs/create', [ArticleController::class, 'create'])->name('admin.blogs.create');
-    Route::post('/blogs', [ArticleController::class, 'store'])->name('admin.blogs.store');
-    Route::get('/blogs/{slug}/edit', [ArticleController::class, 'edit'])->name('admin.blogs.edit');
-    Route::get('/blogs/{slug}', [ArticleController::class, 'show'])->name('admin.blogs.show');
-    Route::put('/blogs/{article:slug}', [ArticleController::class, 'update'])->name('admin.blogs.update');
-    Route::patch('/blogs/{article:slug}/publication', [ArticleController::class, 'toggle'])->name('admin.blogs.publication');
-    Route::delete('/blogs/{article:slug}', [ArticleController::class, 'destroy'])->name('admin.blogs.destroy');
+        Route::get('/specifications', [SpecificationController::class, 'index'])->name('admin.specifications');
+        Route::post('/specifications', [SpecificationController::class, 'store'])->name('admin.specifications.store');
+        Route::get('/specifications/{slug}/edit', [SpecificationController::class, 'edit'])->name('admin.specifications.edit');
+        Route::put('/specifications/{specification:slug}', [SpecificationController::class, 'update'])->name('admin.specifications.update');
+        Route::delete('/specifications/{specification:slug}', [SpecificationController::class, 'destroy'])->name('admin.specifications.destroy');
 
-    Route::get('/comments', [CommentController::class, 'index'])->name('admin.comments');
-    Route::patch('/comments/{comment}/approve', [CommentController::class, 'approve'])->name('admin.comments.approve');
-    Route::patch('/comments/{comment}/reject', [CommentController::class, 'reject'])->name('admin.comments.reject');
-    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('admin.comments.destroy');
-    Route::get('/prompts', [AiPromptController::class, 'index'])->name('admin.prompts');
-    Route::post('/prompts', [AiPromptController::class, 'store'])->name('admin.prompts.store');
-    Route::get('/prompts/{slug}/edit', [AiPromptController::class, 'edit'])->name('admin.prompts.edit');
-    Route::put('/prompts/{aiPrompt:slug}', [AiPromptController::class, 'update'])->name('admin.prompts.update');
-    Route::delete('/prompts/{aiPrompt:slug}', [AiPromptController::class, 'destroy'])->name('admin.prompts.destroy');
+        Route::get('/prompts', [AiPromptController::class, 'index'])->name('admin.prompts');
+        Route::post('/prompts', [AiPromptController::class, 'store'])->name('admin.prompts.store');
+        Route::get('/prompts/{slug}/edit', [AiPromptController::class, 'edit'])->name('admin.prompts.edit');
+        Route::put('/prompts/{aiPrompt:slug}', [AiPromptController::class, 'update'])->name('admin.prompts.update');
+        Route::delete('/prompts/{aiPrompt:slug}', [AiPromptController::class, 'destroy'])->name('admin.prompts.destroy');
 
-    Route::get('/users', [UserController::class, 'index'])->name('admin.users');
-    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
-    Route::put('/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
+        Route::get('/users', [UserController::class, 'index'])->name('admin.users');
+        Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
 
-    Route::get('/settings', [SiteSettingController::class, 'edit'])->name('admin.settings');
-    Route::put('/settings', [SiteSettingController::class, 'update'])->name('admin.settings.update');
+        Route::get('/settings', [SiteSettingController::class, 'edit'])->name('admin.settings');
+        Route::put('/settings', [SiteSettingController::class, 'update'])->name('admin.settings.update');
+    });
+
+    Route::middleware('role:Admin,Editor')->group(function () {
+        Route::get('/blogs', [ArticleController::class, 'index'])->name('admin.blogs');
+        Route::get('/blogs/create', [ArticleController::class, 'create'])->name('admin.blogs.create');
+        Route::post('/blogs', [ArticleController::class, 'store'])->name('admin.blogs.store');
+        Route::get('/blogs/{slug}/edit', [ArticleController::class, 'edit'])->name('admin.blogs.edit');
+        Route::get('/blogs/{slug}', [ArticleController::class, 'show'])->name('admin.blogs.show');
+        Route::put('/blogs/{article:slug}', [ArticleController::class, 'update'])->name('admin.blogs.update');
+        Route::patch('/blogs/{article:slug}/publication', [ArticleController::class, 'toggle'])->name('admin.blogs.publication');
+        Route::delete('/blogs/{article:slug}', [ArticleController::class, 'destroy'])->name('admin.blogs.destroy');
+
+        Route::get('/comments', [CommentController::class, 'index'])->name('admin.comments');
+        Route::patch('/comments/{comment}/approve', [CommentController::class, 'approve'])->name('admin.comments.approve');
+        Route::patch('/comments/{comment}/reject', [CommentController::class, 'reject'])->name('admin.comments.reject');
+        Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('admin.comments.destroy');
+    });
 });

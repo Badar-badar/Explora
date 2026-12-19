@@ -1,11 +1,13 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\User;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed();
+    $this->actingAs(User::factory()->create(['role' => 'Admin', 'status' => 'Active']));
 });
 
 test('admin pages render successfully', function (string $path) {

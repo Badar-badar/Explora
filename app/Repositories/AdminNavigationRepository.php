@@ -13,9 +13,9 @@ use App\Models\User;
 
 class AdminNavigationRepository
 {
-    public function groups(): array
+    public function groups(?User $user = null): array
     {
-        return [
+        $groups = [
             ['label' => 'Overview', 'items' => [
                 ['to' => route('admin'), 'label' => 'Dashboard', 'icon' => 'layout-dashboard', 'exact' => true],
             ]],
@@ -35,5 +35,14 @@ class AdminNavigationRepository
                 ['to' => route('admin.settings'), 'label' => 'Settings', 'icon' => 'settings'],
             ]],
         ];
+
+        if ($user?->role === 'Editor') {
+            return [[
+                'label' => 'Content',
+                'items' => $groups[2]['items'],
+            ]];
+        }
+
+        return $groups;
     }
 }

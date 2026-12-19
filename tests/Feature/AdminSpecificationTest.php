@@ -2,12 +2,14 @@
 
 use App\Models\Mobile;
 use App\Models\Specification;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed();
+    $this->actingAs(User::factory()->create(['role' => 'Admin', 'status' => 'Active']));
 });
 
 test('admin can create a specification and it is available to mobiles and public details', function () {
