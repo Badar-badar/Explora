@@ -9,6 +9,7 @@ use App\Models\Mobile;
 use App\Repositories\BrandRepository;
 use App\Repositories\CategoryRepository;
 use App\Repositories\MobileRepository;
+use App\Repositories\SpecificationRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -18,6 +19,7 @@ class MobileController extends Controller
         private readonly MobileRepository $mobiles,
         private readonly BrandRepository $brands,
         private readonly CategoryRepository $categories,
+        private readonly SpecificationRepository $specifications,
     ) {}
 
     public function index(): View
@@ -27,7 +29,7 @@ class MobileController extends Controller
 
     public function create(): View
     {
-        return view('admin.mobiles.create', ['title' => 'Add Mobile', 'brands' => $this->brands->allForSelection(), 'categories' => $this->categories->activeForSelection()]);
+        return view('admin.mobiles.create', ['title' => 'Add Mobile', 'brands' => $this->brands->allForSelection(), 'categories' => $this->categories->activeForSelection(), 'specifications' => $this->specifications->allForMobileEdit()]);
     }
 
     public function store(StoreMobileRequest $request): RedirectResponse
@@ -38,7 +40,7 @@ class MobileController extends Controller
 
     public function edit(Mobile $mobile): View
     {
-        return view('admin.mobiles.edit', ['title' => 'Edit ' . $mobile->model, 'mobile' => $mobile->load('tags'), 'brands' => $this->brands->allForSelection(), 'categories' => $this->categories->activeForSelection()]);
+        return view('admin.mobiles.edit', ['title' => 'Edit ' . $mobile->model, 'mobile' => $mobile->load(['tags', 'images', 'specifications']), 'brands' => $this->brands->allForSelection(), 'categories' => $this->categories->activeForSelection(), 'specifications' => $this->specifications->allForMobileEdit()]);
     }
 
     public function update(UpdateMobileRequest $request, Mobile $mobile): RedirectResponse

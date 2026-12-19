@@ -49,6 +49,16 @@
 - Connected public home, catalog, detail, brand details, upcoming, comparison, price, and header phone search to database-backed phone data where their existing views support it.
 - PHP lint passed for the changed mobile classes, migration, seeder, and routes; `route:list --path=mobiles` and Blade view caching passed. No migration, database seeding, or automated tests were run; database-backed behavior therefore still needs verification against the configured local database.
 
+### 2026-12-19 — Dynamic mobile details, reviews, and public articles
+
+- Extended mobile admin forms and repository persistence to edit gallery image URLs, specification values, pros, and cons. Seed data now initializes specification definitions/values and mobile pros/cons.
+- Connected public phone reviews to comments stored with `Pending` status; added admin review approval, rejection, and deletion. Approved reviews now render on phone detail pages.
+- Added ArticleRepository-backed homepage/review listing/detail pages and seeded six sample published guides.
+- Added feature tests for mobile gallery/spec/category/spec-value persistence, review moderation flow, article publication visibility, and relevant existing route rendering. Added database refresh/seed setup where those route tests require records.
+- Fixed home rendering with an empty catalog, a missing mobile detail `simType` mapping, and JSON form value display.
+- Ran `php artisan migrate --seed`; migrations completed. Seeding initially stopped because the sample user omitted a required password; added a sample password and reran `php artisan db:seed` successfully.
+- Full test suite passed: 23 tests, 40 assertions. Route registration and Blade compilation passed. Database migrations and sample seeding have been applied to the configured `explora_database` MySQL database.
+
 ### 2026-12-19 — Move brand/category validation and logic into layers
 
 - Added store/update Form Requests for brands and categories; validation rules and generated-slug normalization now live in those request classes.

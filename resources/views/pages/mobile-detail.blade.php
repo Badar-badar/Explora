@@ -150,34 +150,33 @@
 
             <div class="tab-pane fade" id="reviews">
                 <div class="comments-section">
-                    <h2>User Reviews (3)</h2>
-                    <article class="review-form-card">
-                        <input class="form-control" placeholder="Your name">
-                        <div class="rating-line my-3">
-                            @for ($i = 1; $i <= 5; $i++)
-                                <button type="button"><i class="bi bi-star-fill"></i></button>
-                            @endfor
-                        </div>
-                        <textarea class="form-control" rows="4" placeholder="Share your experience..."></textarea>
-                        <button class="btn btn-explora mt-3" type="button">Post Review</button>
-                    </article>
+                    <h2>User Reviews ({{ count($phone['reviews']) }})</h2>
+                    @if(session('status'))<div class="alert alert-success">{{ session('status') }}</div>@endif
+                    @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
+                    <form class="review-form-card" method="POST" action="{{ route('mobiles.reviews.store', $phone['slug']) }}">@csrf
+                        <input class="form-control" name="name" value="{{ old('name') }}" placeholder="Your name" required maxlength="120">
+                        <input class="form-control mt-2" name="email" type="email" value="{{ old('email') }}" placeholder="Email (optional)">
+                        <label class="d-block mt-3">Rating<select class="form-select" name="rating" required><option value="">Choose a rating</option>@for($rating=5;$rating>=1;$rating--)<option value="{{ $rating }}" @selected(old('rating')==$rating)>{{ $rating }} / 5</option>@endfor</select></label>
+                        <textarea class="form-control mt-3" name="body" rows="4" placeholder="Share your experience..." required>{{ old('body') }}</textarea>
+                        <button class="btn btn-explora mt-3" type="submit">Post Review</button>
+                    </form>
 
-                    @foreach ([['Ali', 5, 'Fantastic device, love the display and camera.', '2025-10-11'], ['Sara', 4, 'Battery lasts a full day. Would recommend.', '2025-09-28'], ['Bilal', 4, 'Fast and smooth. Fingerprint could be faster.', '2025-09-15']] as [$name, $stars, $text, $date])
+                    @forelse ($phone['reviews'] as $review)
                         <article class="comment-card">
                             <div class="d-flex justify-content-between gap-3">
                                 <div>
-                                    <div class="fw-semibold">{{ $name }}</div>
+                                    <div class="fw-semibold">{{ $review['name'] }}</div>
                                     <div class="rating-line">
-                                        @for ($i = 1; $i <= $stars; $i++)
+                                        @for ($i = 1; $i <= $review['rating']; $i++)
                                             <i class="bi bi-star-fill"></i>
                                         @endfor
                                     </div>
                                 </div>
-                                <span class="text-xs text-muted">{{ $date }}</span>
+                                <span class="text-xs text-muted">{{ $review['date'] }}</span>
                             </div>
-                            <p>{{ $text }}</p>
+                            <p>{{ $review['text'] }}</p>
                         </article>
-                    @endforeach
+                    @empty<p>No approved reviews yet. Be the first to share your experience.</p>@endforelse
                 </div>
             </div>
         </div>

@@ -4,6 +4,7 @@ use App\Support\MockData;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\MobileController;
+use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\MobileController as PublicMobileController;
 use App\Repositories\BrandRepository;
 use App\Repositories\CategoryRepository;
@@ -24,6 +25,7 @@ Route::get('/', function () {
         'brands' => app(BrandRepository::class)->activeNames()->all(),
         'categories' => app(CategoryRepository::class)->activeForPublic()->map(fn ($category) => ['icon' => $category->icon ?: 'bi-grid', 'label' => $category->name, 'tint' => 'category-violet', 'slug' => $category->slug])->all(),
         'phones' => app(\App\Repositories\MobileRepository::class)->catalog()->all(),
+        'blogs' => app(\App\Repositories\ArticleRepository::class)->latestPublished(3),
     ]);
 })->name('home');
 
@@ -31,6 +33,7 @@ Route::get('/mobiles', [PublicMobileController::class, 'index'])->name('mobiles'
 
 
 Route::get('/mobiles/{slug}', [PublicMobileController::class, 'show'])->name('mobiles.show');
+Route::post('/mobiles/{slug}/reviews', [PublicMobileController::class, 'storeComment'])->name('mobiles.reviews.store');
 
 
 Route::get('/brands', function () {
@@ -54,13 +57,13 @@ Route::get('/compare', function () {
     ]);
 })->name('compare');
 
-Route::view('/reviews', 'pages.reviews', ['title' => 'Reviews & Guides'])->name('reviews');
+Route::get('/reviews', function () {
+    return view('pages.reviews', ['title' => 'Reviews & Guides', 'blogs' => app(\App\Repositories\ArticleRepository::class)->latestPublished(30)]);
+})->name('reviews');
 
 Route::get('/reviews/{slug}', function (string $slug) {
-    return view('pages.review-detail', [
-        'title' => 'Review Details',
-        'slug' => $slug,
-    ]);
+    $article = app(\App\Repositories\ArticleRepository::class)->findPublished($slug);
+    return view('pages.review-detail', ['title' => $article->title, 'article' => $article]);
 })->name('reviews.show');
 
 Route::view('/ai', 'pages.ai', ['title' => 'AI Assistant'])->name('ai');
@@ -130,7 +133,10 @@ Route::prefix('admin')->group(function () {
         return view('admin.blogs.edit', ['title' => "Edit {$blog['title']}", 'blog' => $blog]);
     })->name('admin.blogs.edit');
 
-    Route::view('/comments', 'admin.comments.index', ['title' => 'Manage Comments'])->name('admin.comments');
+    Route::get('/comments', [CommentController::class, 'index'])->name('admin.comments');
+    Route::patch('/comments/{comment}/approve', [CommentController::class, 'approve'])->name('admin.comments.approve');
+    Route::patch('/comments/{comment}/reject', [CommentController::class, 'reject'])->name('admin.comments.reject');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('admin.comments.destroy');
     Route::view('/prompts', 'admin.prompts.index', ['title' => 'AI Prompts'])->name('admin.prompts');
 
     Route::get('/prompts/{slug}/edit', function (string $slug) {

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CatalogFilterRequest;
+use App\Http\Requests\StoreCommentRequest;
 use App\Repositories\BrandRepository;
 use App\Repositories\CategoryRepository;
 use App\Repositories\MobileRepository;
+use App\Repositories\CommentRepository;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 
@@ -15,6 +17,7 @@ class MobileController extends Controller
         private readonly MobileRepository $mobiles,
         private readonly BrandRepository $brands,
         private readonly CategoryRepository $categories,
+        private readonly CommentRepository $comments,
     ) {}
 
     public function index(CatalogFilterRequest $request): View
@@ -41,5 +44,13 @@ class MobileController extends Controller
         $similar = $this->mobiles->catalog(['brand' => [$phone['brand']], 'sort' => 'latest'])->where('slug', '!=', $slug)->take(4)->all();
 
         return view('pages.mobile-detail', ['title' => $phone['brand'] . ' ' . $phone['model'], 'phone' => $phone, 'similar' => $similar]);
+    }
+
+    public function storeComment(StoreCommentRequest $request, string $slug): \Illuminate\Http\RedirectResponse
+    {
+        $mobile = $this->mobiles->findPublishedModel($slug);
+        abort_unless($mobile, 404);
+        $this->comments->createPending($mobile, $request->validated());
+        return redirect()->to(route('mobiles.show', $slug) . '#reviews')->with('status', 'Thanks. Your review will appear after moderation.');
     }
 }

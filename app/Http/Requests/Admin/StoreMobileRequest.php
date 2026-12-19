@@ -4,6 +4,8 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Validator;
+use App\Models\Specification;
 
 class StoreMobileRequest extends FormRequest
 {
@@ -15,6 +17,16 @@ class StoreMobileRequest extends FormRequest
         }
     }
     public function authorize(): bool { return true; }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            $ids = array_map('intval', array_keys($this->input('specifications', [])));
+            if ($ids && Specification::whereIn('id', $ids)->count() !== count(array_unique($ids))) {
+                $validator->errors()->add('specifications', 'One or more selected specification fields are invalid.');
+            }
+        });
+    }
     public function rules(): array
     {
         return [
@@ -35,6 +47,9 @@ class StoreMobileRequest extends FormRequest
             'ai_summary' => ['nullable', 'string'], 'image' => ['nullable', 'url', 'max:2048'],
             'charging_w' => ['nullable', 'integer', 'min:1', 'max:500'], 'category_ids' => ['nullable', 'array'],
             'category_ids.*' => ['integer', 'exists:categories,id'], 'is_published' => ['sometimes', 'boolean'],
+            'gallery_urls' => ['nullable', 'string', 'max:12000'], 'specifications' => ['nullable', 'array'],
+            'specifications.*' => ['nullable', 'string', 'max:2000'],
+            'pros' => ['nullable', 'string', 'max:4000'], 'cons' => ['nullable', 'string', 'max:4000'],
         ];
     }
 }

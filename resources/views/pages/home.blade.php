@@ -22,8 +22,9 @@
     $budget = array_slice(array_values(array_filter($phones, fn ($phone) => $phone['price'] < 50000)), 0, 4);
     $upcoming = array_slice(array_values(array_filter($phones, fn ($phone) => $phone['status'] === 'Upcoming')), 0, 4);
     $showcase = array_slice($phones, 0, 6);
-    $editorPick = $phones[0];
-    $comparisons = [[$phones[0], $phones[1]], [$phones[2], $phones[3]], [$phones[4], $phones[6]], [$phones[7], $phones[8]]];
+    $editorPick = $phones[0] ?? null;
+    $phonePairs = array_chunk($phones, 2);
+    $comparisons = array_slice(array_values(array_filter($phonePairs, fn ($pair) => count($pair) === 2)), 0, 4);
 
     $categories = $categories ?? [
         ['icon' => 'bi-controller', 'label' => 'Gaming', 'tint' => 'category-violet'],
@@ -34,11 +35,7 @@
         ['icon' => 'bi-shield-check', 'label' => 'Business', 'tint' => 'category-slate'],
     ];
 
-    $blogs = [
-        ['slug' => 'best-gaming-phones-2025', 'title' => 'Best Gaming Phones of 2025', 'excerpt' => 'High refresh-rate displays, top-tier chips, and cooling that lasts.', 'category' => 'Gaming', 'date' => '2025-11-02', 'author' => 'Editorial Team', 'cover' => 'https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&w=1200&h=700&q=80'],
-        ['slug' => 'best-camera-phones', 'title' => 'Best Camera Phones Right Now', 'excerpt' => 'From computational photography to periscope zooms.', 'category' => 'Camera', 'date' => '2025-10-20', 'author' => 'Editorial Team', 'cover' => 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&w=1200&h=700&q=80'],
-        ['slug' => 'phones-under-50000', 'title' => 'Best Phones Under 50,000', 'excerpt' => 'Value picks that punch above their price.', 'category' => 'Budget', 'date' => '2025-10-14', 'author' => 'Editorial Team', 'cover' => 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=1200&h=700&q=80'],
-    ];
+    $blogs = $blogs ?? collect();
 
     $testimonials = [
         ['name' => 'Ayesha K.', 'role' => 'Photographer', 'quote' => 'The AI matched me with a phone whose camera actually delivers. Comparison view sealed it.', 'avatar' => 'https://i.pravatar.cc/80?img=47'],
@@ -123,6 +120,7 @@
                     </div>
                 </div>
 
+                @if ($editorPick)
                 <article class="editor-card mt-4">
                     <img src="{{ $editorPick['image'] }}" alt="{{ $editorPick['model'] }}">
                     <div class="min-w-0 flex-fill">
@@ -135,6 +133,9 @@
                     </div>
                     <a href="{{ route('mobiles') }}" class="btn btn-ghost rounded-circle"><i class="bi bi-chevron-right"></i></a>
                 </article>
+                @else
+                <article class="editor-card mt-4"><div class="p-4"><div class="mini-kicker">Editor's Pick</div><p class="mb-0">Add a phone to the catalog to feature it here.</p></div></article>
+                @endif
             </div>
         </div>
     </div>
@@ -510,13 +511,13 @@
     <div class="row g-4">
         @foreach ($blogs as $blog)
             <div class="col-md-4">
-                <a href="{{ route('reviews') }}" class="blog-card">
-                    <img src="{{ $blog['cover'] }}" alt="{{ $blog['title'] }}">
+                <a href="{{ route('reviews.show', ['slug' => $blog->slug]) }}" class="blog-card">
+                    <img src="{{ $blog->cover_image }}" alt="{{ $blog->title }}">
                     <span class="d-block p-4">
-                        <span class="badge-ui secondary mb-2">{{ $blog['category'] }}</span>
-                        <strong class="blog-title">{{ $blog['title'] }}</strong>
-                        <span class="text-muted text-sm d-block mt-2">{{ $blog['excerpt'] }}</span>
-                        <small class="text-muted d-block mt-3">{{ $blog['author'] }} - {{ date('M j, Y', strtotime($blog['date'])) }}</small>
+                        <span class="badge-ui secondary mb-2">{{ $blog->category }}</span>
+                        <strong class="blog-title">{{ $blog->title }}</strong>
+                        <span class="text-muted text-sm d-block mt-2">{{ $blog->excerpt }}</span>
+                        <small class="text-muted d-block mt-3">{{ $blog->author?->name ?? 'Editorial Team' }} - {{ $blog->published_at?->format('M j, Y') }}</small>
                     </span>
                 </a>
             </div>

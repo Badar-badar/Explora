@@ -1,5 +1,13 @@
 <?php
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->seed();
+});
+
 test('admin pages render successfully', function (string $path) {
     $this->get($path)->assertStatus(200);
 })->with([

@@ -36,6 +36,8 @@ return new class extends Migration
             $table->string('build')->nullable();
             $table->unsignedSmallInteger('weight_g')->nullable();
             $table->json('colors')->nullable();
+            $table->json('pros')->nullable();
+            $table->json('cons')->nullable();
             $table->date('release_date')->nullable();
             $table->string('sim_type')->nullable();
             $table->string('warranty')->nullable();
