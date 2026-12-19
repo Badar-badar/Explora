@@ -28,7 +28,7 @@
     <div class="catalog-toolbar">
         <div>
             <h1 class="text-2xl fw-semibold mb-1">All Mobiles</h1>
-            <p class="text-sm text-muted mb-0">{{ $phones->total() }} devices in the static Explora catalog</p>
+            <p class="text-sm text-muted mb-0">{{ $phones->total() }} devices in the Explora catalog</p>
         </div>
         <form class="d-flex align-items-center gap-2 flex-wrap" action="{{ route('mobiles') }}" method="get" data-sort-form>
             @if ($selectedSearch !== '')

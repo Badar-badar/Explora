@@ -15,6 +15,13 @@ class UpdateSiteSettingsRequest extends FormRequest
             'contact_email' => ['required', 'email', 'max:255'],
             'enable_ai' => ['required', 'boolean'],
             'show_upcoming' => ['required', 'boolean'],
+            'popular_searches' => ['nullable', 'array', 'max:8'],
+            'popular_searches.*' => ['nullable', 'string', 'max:120'],
+            'testimonials' => ['nullable', 'array', 'max:6'],
+            'testimonials.*.name' => ['nullable', 'string', 'max:80'],
+            'testimonials.*.role' => ['nullable', 'string', 'max:80'],
+            'testimonials.*.quote' => ['nullable', 'string', 'max:500'],
+            'testimonials.*.avatar' => ['nullable', 'url', 'max:500'],
         ];
     }
 }

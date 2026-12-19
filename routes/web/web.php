@@ -34,6 +34,7 @@ Route::get('/', function () {
         'categories' => app(CategoryRepository::class)->activeForPublic()->map(fn ($category) => ['icon' => $category->icon ?: 'bi-grid', 'label' => $category->name, 'tint' => 'category-violet', 'slug' => $category->slug])->all(),
         'phones' => app(\App\Repositories\MobileRepository::class)->catalog()->all(),
         'blogs' => app(\App\Repositories\ArticleRepository::class)->latestPublished(3),
+        'homePrompts' => app(\App\Repositories\AiPromptRepository::class)->activePrompts(),
     ]);
 })->name('home');
 
@@ -83,6 +84,7 @@ Route::get('/ai', function () {
     ]);
 })->name('ai');
 Route::post('/ai/prompts/{aiPrompt:slug}/use', [PublicAiPromptController::class, 'use'])->name('ai.prompts.use');
+Route::post('/ai/recommend', [PublicAiPromptController::class, 'recommend'])->name('ai.recommend');
 
 Route::get('/price/{range}', function (string $range) {
     $labels = MockData::priceLabels();
@@ -133,6 +135,8 @@ Route::prefix('admin')->middleware('auth')->group(function () {
         Route::get('/prompts/{slug}/edit', [AiPromptController::class, 'edit'])->name('admin.prompts.edit');
         Route::put('/prompts/{aiPrompt:slug}', [AiPromptController::class, 'update'])->name('admin.prompts.update');
         Route::delete('/prompts/{aiPrompt:slug}', [AiPromptController::class, 'destroy'])->name('admin.prompts.destroy');
+
+        Route::post('/comments/bulk', [CommentController::class, 'bulk'])->name('admin.comments.bulk');
 
         Route::get('/users', [UserController::class, 'index'])->name('admin.users');
         Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('admin.users.edit');

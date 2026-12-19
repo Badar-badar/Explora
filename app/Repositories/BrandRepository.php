@@ -15,8 +15,9 @@ class BrandRepository
 
     public function activeForPublic()
     {
-        return Brand::where('is_active', true)->withCount('mobiles')
-            ->with(['mobiles' => fn ($query) => $query->latest()->limit(1)])
+        return Brand::where('is_active', true)
+            ->withCount(['mobiles' => fn ($query) => $query->where('is_published', true)])
+            ->with(['mobiles' => fn ($query) => $query->where('is_published', true)->latest()->limit(1)])
             ->orderBy('name')->get();
     }
 

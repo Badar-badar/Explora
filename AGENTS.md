@@ -117,3 +117,54 @@
 - Updated admin feature fixtures to authenticate and added coverage for guest redirect, Admin/Editor permissions, rejected inactive/ordinary accounts, logout, and blocked-session revocation.
 - Full test suite passed: 41 tests, 169 assertions. Route registration, command discovery, PHP syntax, and Blade compilation checks passed. No schema change was needed.
 - Ignored generated compiled Blade files so view/test checks do not leave cache artifacts in the worktree.
+
+### 2026-12-19 — Review moderation filters
+
+- Added CommentIndexRequest validation for moderation status and search text; moved filtering and paginated eager-loaded queries into CommentRepository.
+- Replaced the unfiltered moderation table with status totals, reviewer/phone/review search, status filtering, clear controls, and query-preserving pagination.
+- Added feature coverage for Pending/Active/Blocked filtering, reviewer and phone search, status totals, and invalid status rejection.
+- Full test suite passed: 43 tests, 185 assertions. PHP syntax, review route registration, and Blade view caching checks passed. No schema change was needed.
+
+### 2026-12-19 — Bulk review moderation
+
+- Added an Admin-only bulk moderation Form Request validating 1–100 distinct existing review IDs, action, and optional queue filters.
+- Added repository bulk approve, reject, and delete operations; registered the endpoint inside the Admin role group.
+- Added Admin-only selection controls for the current page, including select-all, disabled-until-selected submit, confirmation, and preservation of queue filters. Editors retain existing individual moderation controls.
+- Added feature tests for mixed-status approvals, rejection, deletion, empty/duplicate/invalid selections, filter preservation, and Editor denial. Corrected the review table dash encoding and read authenticated user role directly in the view.
+- Full test suite passed: 46 tests, 204 assertions. PHP syntax, admin review route registration, and Blade view compilation checks passed. No schema change was needed.
+
+### 2026-12-19 — Bulk moderation filter and selection limits
+
+- Added feature coverage proving a bulk action submitted from a filtered queue changes only the selected review and preserves the queue filters on redirect.
+- Added coverage that a selection over the 100-review limit is rejected and leaves existing review statuses unchanged.
+- Review moderation tests passed: 7 tests, 49 assertions. Full suite passed: 48 tests, 218 assertions.
+
+### 2026-12-19 — Review workflow end-to-end verification
+
+- Inspected the public review form, submission request/controller/repository, moderation routes, and phone detail rendering.
+- Extended the existing HTTP workflow feature test to assert the submitted Pending review appears in the Admin queue under the reviewer/status filters before approval.
+- The test also confirms Pending reviews stay hidden from the public phone page and appear after Admin approval. Browser automation tooling was unavailable, so verification used Laravel's HTTP test client.
+- Dynamic catalog content tests passed: 3 tests, 24 assertions. Full suite passed: 48 tests, 222 assertions.
+
+### 2026-12-19 — Public page data source audit
+
+- Audited public routes and their views for homepage, catalog/detail, brands, upcoming devices, comparison, articles, AI recommendations, price ranges, login, and shared navigation/footer.
+- Confirmed primary catalog, brand, article, comparison, price, and review data is sourced from repositories/models; upcoming visibility and AI/prompts visibility follow saved settings.
+- Found the AI view still defines a hardcoded phone catalog and computes recommendations from it, despite other catalog pages using database data. The public brand listing counts all related phones and eager-loads a latest phone without restricting to published phones. The catalog page also still labels database results as a “static” catalog.
+- Noted remaining fixed presentation content (home testimonials/quick links, price-range definitions, comparison criteria) and an unused legacy upcoming view with hardcoded data. No application files were changed; no tests were run for this read-only audit.
+
+### 2026-12-19 — Dynamic public AI recommendations and brand listing
+
+- Added validated POST `/ai/recommend` endpoint and repository recommendation logic using the current published database catalog; updated the AI page to request results from the server instead of using a hardcoded phone list.
+- Updated public brand counts and latest-phone previews to include published phones only.
+- Corrected outdated catalog copy that described database results as static.
+- Added feature coverage for database-backed AI recommendations, unpublished-phone exclusion, invalid query handling, and published-only brand counts/previews.
+- Targeted dynamic content tests passed: 5 tests, 34 assertions. Full suite passed: 50 tests, 232 assertions. PHP syntax, AI route registration, and Blade view compilation checks passed.
+
+### 2026-12-19 — Dynamic homepage content
+
+- Removed the homepage's hardcoded phone/category fallback data; latest, popular, budget, upcoming, showcase, editor pick, and comparison sections now derive from published catalog records.
+- Replaced hardcoded homepage popular-search chips and testimonials with editable site settings. Added Admin settings fields and validation for up to eight searches and six testimonials.
+- Replaced fixed homepage AI prompt chips with active database prompts, and replaced unsupported shopper/rating claims with counts and averages from approved reviews.
+- Updated homepage phone links to open their matching detail pages and removed the outdated “static” catalog label.
+- Added tests for settings persistence/rendering and for empty catalog pages not showing old mock phones/categories. Full suite passed: 52 tests, 247 assertions. PHP syntax and Blade view compilation checks passed.

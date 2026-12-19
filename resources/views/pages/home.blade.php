@@ -1,47 +1,25 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @php
-    $phones = $phones ?? [
-        ['id' => 1, 'brand' => 'Apple', 'model' => 'iPhone 15 Pro Max', 'slug' => 'apple-iphone-15-pro-max', 'image' => 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 459999, 'old' => 499999, 'status' => 'Latest', 'rating' => 4.9, 'ram' => 8, 'storage' => 256, 'battery' => 4441, 'display' => '6.7', 'network' => '5G', 'processor' => 'Apple A17 Pro', 'camera' => '48MP'],
-        ['id' => 2, 'brand' => 'Samsung', 'model' => 'Galaxy S24 Ultra', 'slug' => 'samsung-galaxy-s24-ultra', 'image' => 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 419999, 'old' => 469999, 'status' => 'Popular', 'rating' => 4.8, 'ram' => 12, 'storage' => 512, 'battery' => 5000, 'display' => '6.8', 'network' => '5G', 'processor' => 'Snapdragon 8 Gen 3', 'camera' => '200MP'],
-        ['id' => 3, 'brand' => 'Google Pixel', 'model' => 'Pixel 8 Pro', 'slug' => 'google-pixel-8-pro', 'image' => 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 269999, 'old' => 299999, 'status' => 'Latest', 'rating' => 4.7, 'ram' => 12, 'storage' => 256, 'battery' => 5050, 'display' => '6.7', 'network' => '5G', 'processor' => 'Tensor G3', 'camera' => '50MP'],
-        ['id' => 4, 'brand' => 'OnePlus', 'model' => '12', 'slug' => 'oneplus-12', 'image' => 'https://images.unsplash.com/photo-1567581935884-3349723552ca?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 259999, 'old' => 289999, 'status' => 'Popular', 'rating' => 4.6, 'ram' => 16, 'storage' => 512, 'battery' => 5400, 'display' => '6.8', 'network' => '5G', 'processor' => 'Snapdragon 8 Gen 3', 'camera' => '50MP'],
-        ['id' => 5, 'brand' => 'Xiaomi', 'model' => '14 Pro', 'slug' => 'xiaomi-14-pro', 'image' => 'https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 224999, 'old' => 251999, 'status' => 'Latest', 'rating' => 4.5, 'ram' => 12, 'storage' => 256, 'battery' => 4880, 'display' => '6.7', 'network' => '5G', 'processor' => 'Snapdragon 8 Gen 3', 'camera' => '50MP'],
-        ['id' => 6, 'brand' => 'Vivo', 'model' => 'V30 Pro', 'slug' => 'vivo-v30-pro', 'image' => 'https://images.unsplash.com/photo-1585060544812-6b45742d762f?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 159999, 'old' => 179999, 'status' => 'Latest', 'rating' => 4.4, 'ram' => 12, 'storage' => 256, 'battery' => 5000, 'display' => '6.8', 'network' => '5G', 'processor' => 'Dimensity 8200', 'camera' => '50MP'],
-        ['id' => 7, 'brand' => 'Poco', 'model' => 'X6 Pro', 'slug' => 'poco-x6-pro', 'image' => 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 109999, 'old' => 124999, 'status' => 'Popular', 'rating' => 4.3, 'ram' => 12, 'storage' => 512, 'battery' => 5000, 'display' => '6.7', 'network' => '5G', 'processor' => 'Dimensity 8300', 'camera' => '64MP'],
-        ['id' => 8, 'brand' => 'Redmi', 'model' => 'Note 13', 'slug' => 'redmi-note-13', 'image' => 'https://images.unsplash.com/photo-1533228876829-65c94e7b5025?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 39999, 'old' => 45999, 'status' => 'Budget', 'rating' => 4.1, 'ram' => 8, 'storage' => 128, 'battery' => 5000, 'display' => '6.6', 'network' => '4G', 'processor' => 'Snapdragon 685', 'camera' => '108MP'],
-        ['id' => 9, 'brand' => 'Realme', 'model' => 'Narzo 70', 'slug' => 'realme-narzo-70', 'image' => 'https://images.unsplash.com/photo-1574944985070-8f3ebc6b79d2?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 36999, 'old' => 41999, 'status' => 'Budget', 'rating' => 4.0, 'ram' => 8, 'storage' => 128, 'battery' => 5000, 'display' => '6.7', 'network' => '5G', 'processor' => 'Dimensity 7050', 'camera' => '50MP'],
-        ['id' => 10, 'brand' => 'Nothing', 'model' => 'Phone (3)', 'slug' => 'nothing-phone-3', 'image' => 'https://images.unsplash.com/photo-1546054454-aa26e2b734c7?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 189999, 'old' => 209999, 'status' => 'Upcoming', 'rating' => 4.6, 'ram' => 12, 'storage' => 256, 'battery' => 5000, 'display' => '6.7', 'network' => '5G', 'processor' => 'Snapdragon 8s Gen 3', 'camera' => '50MP'],
-        ['id' => 11, 'brand' => 'Samsung', 'model' => 'Galaxy Z Flip6', 'slug' => 'samsung-galaxy-z-flip6', 'image' => 'https://images.unsplash.com/photo-1520923642038-b4259acecbd7?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 339999, 'old' => 369999, 'status' => 'Upcoming', 'rating' => 4.5, 'ram' => 12, 'storage' => 256, 'battery' => 4000, 'display' => '6.7', 'network' => '5G', 'processor' => 'Snapdragon 8 Gen 3', 'camera' => '50MP'],
-        ['id' => 12, 'brand' => 'Apple', 'model' => 'iPhone 16', 'slug' => 'apple-iphone-16', 'image' => 'https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 329999, 'old' => 359999, 'status' => 'Upcoming', 'rating' => 4.7, 'ram' => 8, 'storage' => 256, 'battery' => 4500, 'display' => '6.3', 'network' => '5G', 'processor' => 'Apple A18', 'camera' => '48MP'],
-    ];
-
+    $phones = collect($phones ?? []);
+    $latest = $phones->where('status', 'Latest')->take(4);
+    $popular = $phones->whereIn('status', ['Popular', 'Latest'])->sortByDesc('popularity')->take(4);
+    $budget = $phones->reject(fn ($phone) => $phone['status'] === 'Upcoming')->filter(fn ($phone) => $phone['price'] < 50000)->take(4);
+    $upcoming = $phones->where('status', 'Upcoming')->take(4);
+    $showcase = $phones->take(6);
+    $editorPick = $phones->first();
+    $comparisons = $phones->values()->chunk(2)->filter(fn ($pair) => $pair->count() === 2)->map(fn ($pair) => $pair->values()->all())->take(4);
     $brands = $brands ?? [];
-    $latest = array_slice(array_values(array_filter($phones, fn ($phone) => $phone['status'] === 'Latest')), 0, 4);
-    $popular = array_slice(array_values(array_filter($phones, fn ($phone) => in_array($phone['status'], ['Popular', 'Latest']))), 0, 4);
-    $budget = array_slice(array_values(array_filter($phones, fn ($phone) => $phone['price'] < 50000)), 0, 4);
-    $upcoming = array_slice(array_values(array_filter($phones, fn ($phone) => $phone['status'] === 'Upcoming')), 0, 4);
-    $showcase = array_slice($phones, 0, 6);
-    $editorPick = $phones[0] ?? null;
-    $phonePairs = array_chunk($phones, 2);
-    $comparisons = array_slice(array_values(array_filter($phonePairs, fn ($pair) => count($pair) === 2)), 0, 4);
 
-    $categories = $categories ?? [
-        ['icon' => 'bi-controller', 'label' => 'Gaming', 'tint' => 'category-violet'],
-        ['icon' => 'bi-camera', 'label' => 'Camera', 'tint' => 'category-amber'],
-        ['icon' => 'bi-battery-full', 'label' => 'Battery', 'tint' => 'category-emerald'],
-        ['icon' => 'bi-wallet2', 'label' => 'Budget', 'tint' => 'category-sky'],
-        ['icon' => 'bi-cpu', 'label' => 'Flagship', 'tint' => 'category-rose'],
-        ['icon' => 'bi-shield-check', 'label' => 'Business', 'tint' => 'category-slate'],
-    ];
-
+    $categories = collect($categories ?? []);
     $blogs = $blogs ?? collect();
 
-    $testimonials = [
-        ['name' => 'Ayesha K.', 'role' => 'Photographer', 'quote' => 'The AI matched me with a phone whose camera actually delivers. Comparison view sealed it.', 'avatar' => 'https://i.pravatar.cc/80?img=47'],
-        ['name' => 'Daniel R.', 'role' => 'Mobile Gamer', 'quote' => 'Filtering by GPU and refresh rate in seconds is a superpower. Explora is way better than scrolling forums.', 'avatar' => 'https://i.pravatar.cc/80?img=12'],
-        ['name' => 'Priya S.', 'role' => 'Student', 'quote' => 'Loved the honest pros and cons. Found a phone under my budget without regret.', 'avatar' => 'https://i.pravatar.cc/80?img=32'],
-    ];
+    $popularSearches = $siteSettings['popular_searches'] ?? [];
+    $testimonials = $siteSettings['testimonials'] ?? [];
+    $homePrompts = $homePrompts ?? collect();
+    $approvedReviews = $phones->flatMap(fn ($phone) => $phone['reviews'] ?? []);
+    $approvedReviewCount = $approvedReviews->count();
+    $averageReviewRating = $approvedReviewCount ? $approvedReviews->avg('rating') : null;
 
     $rupees = fn ($amount) => 'Rs ' . number_format($amount);
 @endphp
@@ -73,27 +51,24 @@
                     </button>
                 </form>
 
-                <div class="mt-3 d-flex flex-wrap gap-2 align-items-center text-xs text-muted">
-                    <strong class="text-dark">Popular:</strong>
-                    @foreach (['Galaxy S24 Ultra', 'iPhone 15 Pro', 'Pixel 8', 'OnePlus 12', 'Xiaomi 14'] as $term)
-                        <a href="{{ route('mobiles') }}?q={{ urlencode($term) }}" class="quick-chip">{{ $term }}</a>
-                    @endforeach
-                </div>
+                @if(count($popularSearches))
+                    <div class="mt-3 d-flex flex-wrap gap-2 align-items-center text-xs text-muted">
+                        <strong class="text-dark">Popular:</strong>
+                        @foreach ($popularSearches as $term)
+                            <a href="{{ route('mobiles') }}?q={{ urlencode($term) }}" class="quick-chip">{{ $term }}</a>
+                        @endforeach
+                    </div>
+                @endif
 
                 <div class="mt-4 d-flex flex-wrap align-items-center gap-4 text-sm">
                     <div class="d-flex align-items-center gap-2">
-                        <div class="avatar-stack">
-                            @foreach ([47, 12, 32, 5] as $avatar)
-                                <img src="https://i.pravatar.cc/40?img={{ $avatar }}" alt="Shopper">
-                            @endforeach
-                        </div>
-                        <span class="text-muted"><strong class="text-dark">12k+</strong> shoppers helped</span>
+                        <span class="text-muted"><strong class="text-dark">{{ number_format($approvedReviewCount) }}</strong> approved reviews</span>
                     </div>
                     <span class="vr small-vr"></span>
                     <div class="d-flex align-items-center gap-1">
                         <i class="bi bi-star-fill text-accent"></i>
-                        <strong>4.9</strong>
-                        <span class="text-muted">/ 5 rating</span>
+                        <strong>{{ $averageReviewRating ? number_format($averageReviewRating, 1) : '—' }}</strong>
+                        <span class="text-muted">{{ $approvedReviewCount ? '/ 5 average review rating' : 'no ratings yet' }}</span>
                     </div>
                 </div>
             </div>
@@ -114,8 +89,8 @@
                             <button class="btn btn-accent" type="submit">Ask</button>
                         </form>
                         <div class="mt-4 d-flex flex-wrap gap-2">
-                            @foreach (['Under 50k with great camera', 'Best for gaming', 'Long battery for travel'] as $prompt)
-                                <a class="prompt-chip" href="{{ route('ai') }}?q={{ urlencode($prompt) }}">{{ $prompt }}</a>
+                            @foreach ($homePrompts as $prompt)
+                                <a class="prompt-chip" href="{{ route('ai') }}?q={{ urlencode($prompt->text) }}">{{ $prompt->text }}</a>
                             @endforeach
                         </div>
                     </div>
@@ -145,7 +120,7 @@
 
 <section class="container-page stats-lift">
     <div class="stat-card">
-        @foreach ([['Mobiles catalogued', count($phones)], ['Top brands', count($brands)], ...(($siteSettings['enable_ai'] ?? true) ? [['AI recommendations', '12k']] : []), ['Editor guides', count($blogs)]] as $stat)
+        @foreach ([['Mobiles catalogued', count($phones)], ['Top brands', count($brands)], ...(($siteSettings['enable_ai'] ?? true) ? [['AI prompts', $homePrompts->count()]] : []), ['Editor guides', count($blogs)]] as $stat)
             <div class="stat-item">
                 <div class="stat-value text-gradient-brand">{{ $stat[1] }}</div>
                 <div class="stat-label">{{ $stat[0] }}</div>
@@ -206,13 +181,13 @@
         @foreach ($latest as $phone)
             <div class="col-6 col-md-3">
                 <article class="catalog-card">
-                    <a href="{{ route('mobiles') }}" class="catalog-image">
+                    <a href="{{ route('mobiles.show', ['slug' => $phone['slug']]) }}" class="catalog-image">
                         <img src="{{ $phone['image'] }}" alt="{{ $phone['brand'] }} {{ $phone['model'] }}">
                         <span class="badge-ui {{ $phone['status'] === 'Upcoming' ? 'outline' : '' }}">{{ $phone['status'] }}</span>
                     </a>
                     <div class="p-3">
                         <div class="text-xs text-muted">{{ $phone['brand'] }}</div>
-                        <a href="{{ route('mobiles') }}" class="catalog-title">{{ $phone['model'] }}</a>
+                        <a href="{{ route('mobiles.show', ['slug' => $phone['slug']]) }}" class="catalog-title">{{ $phone['model'] }}</a>
                         <div class="rating-line mt-1">
                             @for ($i = 1; $i <= 5; $i++)
                                 <i class="bi bi-star-fill"></i>
@@ -276,13 +251,13 @@
         @foreach ($popular as $phone)
             <div class="col-6 col-md-3">
                 <article class="catalog-card">
-                    <a href="{{ route('mobiles') }}" class="catalog-image">
+                    <a href="{{ route('mobiles.show', ['slug' => $phone['slug']]) }}" class="catalog-image">
                         <img src="{{ $phone['image'] }}" alt="{{ $phone['brand'] }} {{ $phone['model'] }}">
                         <span class="badge-ui {{ $phone['status'] === 'Upcoming' ? 'outline' : '' }}">{{ $phone['status'] }}</span>
                     </a>
                     <div class="p-3">
                         <div class="text-xs text-muted">{{ $phone['brand'] }}</div>
-                        <a href="{{ route('mobiles') }}" class="catalog-title">{{ $phone['model'] }}</a>
+                        <a href="{{ route('mobiles.show', ['slug' => $phone['slug']]) }}" class="catalog-title">{{ $phone['model'] }}</a>
                         <div class="rating-line mt-1">
                             @for ($i = 1; $i <= 5; $i++)
                                 <i class="bi bi-star-fill"></i>
@@ -376,7 +351,7 @@
                 <article class="comparison-card">
                     <div class="comparison-main">
                         @foreach ([$left, $right] as $index => $phone)
-                            <a href="{{ route('mobiles') }}" class="compare-phone">
+                            <a href="{{ route('mobiles.show', ['slug' => $phone['slug']]) }}" class="compare-phone">
                                 <img src="{{ $phone['image'] }}" alt="{{ $phone['model'] }}">
                                 <small>{{ $phone['brand'] }}</small>
                                 <strong>{{ $phone['model'] }}</strong>
@@ -414,7 +389,7 @@
         <div class="row g-4">
             @foreach ($showcase as $phone)
                 <div class="col-6 col-md-4 col-lg-2">
-                    <a href="{{ route('mobiles') }}" class="spotlight-card">
+                    <a href="{{ route('mobiles.show', ['slug' => $phone['slug']]) }}" class="spotlight-card">
                         <img src="{{ $phone['image'] }}" alt="{{ $phone['model'] }}">
                         <span>
                             <small>{{ $phone['brand'] }}</small>
@@ -428,12 +403,13 @@
     </div>
 </section>
 
+@if(count($testimonials))
 <section class="container-page py-12">
     <div class="section-head">
         <div>
             <div class="section-eyebrow">Loved by shoppers</div>
             <h2 class="fw-bold">What people say</h2>
-            <p class="text-muted mb-0">Real feedback from folks who found their phone with Explora.</p>
+            <p class="text-muted mb-0">Testimonials managed in site settings.</p>
         </div>
     </div>
     <div class="row g-4">
@@ -443,18 +419,18 @@
                     <i class="bi bi-quote"></i>
                     <p>"{{ $testimonial['quote'] }}"</p>
                     <div class="d-flex align-items-center gap-3">
-                        <img src="{{ $testimonial['avatar'] }}" alt="{{ $testimonial['name'] }}">
+                        @if(!empty($testimonial['avatar']))<img src="{{ $testimonial['avatar'] }}" alt="{{ $testimonial['name'] }}">@else<span class="testimonial-avatar-fallback">{{ substr($testimonial['name'], 0, 1) }}</span>@endif
                         <span>
                             <strong>{{ $testimonial['name'] }}</strong>
-                            <small>{{ $testimonial['role'] }}</small>
+                            @if(!empty($testimonial['role']))<small>{{ $testimonial['role'] }}</small>@endif
                         </span>
-                        <span class="ms-auto rating-stars">★★★★★</span>
                     </div>
                 </article>
             </div>
         @endforeach
     </div>
 </section>
+@endif
 
 @if($siteSettings['show_upcoming'] ?? true)
 <section class="container-page py-12">
@@ -551,3 +527,5 @@
     </div>
 </section>
 @endsection
+
+

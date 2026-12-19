@@ -11,6 +11,8 @@ class SiteSettingRepository
         'contact_email' => 'hello@explora.test',
         'enable_ai' => true,
         'show_upcoming' => true,
+        'popular_searches' => [],
+        'testimonials' => [],
     ];
 
     public function publicValues(): array
@@ -32,5 +34,14 @@ class SiteSettingRepository
             $value = (bool) ($data[$key] ?? false);
             SiteSetting::updateOrCreate(['key' => $key], ['value' => $value, 'type' => 'boolean']);
         }
+
+        $popularSearches = array_values(array_filter(array_map('trim', $data['popular_searches'] ?? [])));
+        SiteSetting::updateOrCreate(['key' => 'popular_searches'], ['value' => $popularSearches, 'type' => 'json']);
+
+        $testimonials = collect($data['testimonials'] ?? [])
+            ->map(fn ($testimonial) => array_map(fn ($value) => trim((string) $value), $testimonial))
+            ->filter(fn ($testimonial) => ($testimonial['name'] ?? '') !== '' && ($testimonial['quote'] ?? '') !== '')
+            ->values()->all();
+        SiteSetting::updateOrCreate(['key' => 'testimonials'], ['value' => $testimonials, 'type' => 'json']);
     }
 }

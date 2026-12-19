@@ -2,64 +2,11 @@
 
 @section('content')
 @php
-    $mobiles = [
-        ['id' => '1', 'brand' => 'Apple', 'model' => 'iPhone 15 Pro Max', 'slug' => 'apple-iphone-15-pro-max', 'image' => 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 459999, 'currency' => 'PKR', 'processor' => 'Apple A17 Pro', 'refreshRate' => 120, 'rearCamera' => '48MP + 12MP + 12MP', 'battery' => 4441, 'rating' => 4.9, 'popularity' => 96, 'tags' => ['Premium', 'Camera']],
-        ['id' => '2', 'brand' => 'Samsung', 'model' => 'Galaxy S24 Ultra', 'slug' => 'samsung-galaxy-s24-ultra', 'image' => 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 419999, 'currency' => 'PKR', 'processor' => 'Snapdragon 8 Gen 3', 'refreshRate' => 120, 'rearCamera' => '200MP + 12MP + 10MP', 'battery' => 5000, 'rating' => 4.8, 'popularity' => 98, 'tags' => ['Premium', 'Business']],
-        ['id' => '3', 'brand' => 'Google Pixel', 'model' => 'Pixel 8 Pro', 'slug' => 'google-pixel-pixel-8-pro', 'image' => 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 269999, 'currency' => 'PKR', 'processor' => 'Tensor G3', 'refreshRate' => 120, 'rearCamera' => '50MP + 48MP + 48MP', 'battery' => 5050, 'rating' => 4.7, 'popularity' => 91, 'tags' => ['Camera', 'Premium']],
-        ['id' => '4', 'brand' => 'OnePlus', 'model' => '12', 'slug' => 'oneplus-12', 'image' => 'https://images.unsplash.com/photo-1567581935884-3349723552ca?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 259999, 'currency' => 'PKR', 'processor' => 'Snapdragon 8 Gen 3', 'refreshRate' => 120, 'rearCamera' => '50MP + 64MP + 48MP', 'battery' => 5400, 'rating' => 4.6, 'popularity' => 94, 'tags' => ['Gaming', 'Battery']],
-        ['id' => '5', 'brand' => 'Xiaomi', 'model' => '14 Pro', 'slug' => 'xiaomi-14-pro', 'image' => 'https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 224999, 'currency' => 'PKR', 'processor' => 'Snapdragon 8 Gen 3', 'refreshRate' => 120, 'rearCamera' => '50MP + 50MP + 50MP', 'battery' => 4880, 'rating' => 4.5, 'popularity' => 89, 'tags' => ['Camera', 'Gaming']],
-        ['id' => '6', 'brand' => 'Vivo', 'model' => 'V30 Pro', 'slug' => 'vivo-v30-pro', 'image' => 'https://images.unsplash.com/photo-1585060544812-6b45742d762f?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 159999, 'currency' => 'PKR', 'processor' => 'Dimensity 8200', 'refreshRate' => 120, 'rearCamera' => '50MP + 50MP + 50MP', 'battery' => 5000, 'rating' => 4.4, 'popularity' => 86, 'tags' => ['Camera', 'Student']],
-        ['id' => '7', 'brand' => 'Poco', 'model' => 'X6 Pro', 'slug' => 'poco-x6-pro', 'image' => 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 109999, 'currency' => 'PKR', 'processor' => 'Dimensity 8300', 'refreshRate' => 120, 'rearCamera' => '64MP + 8MP + 2MP', 'battery' => 5000, 'rating' => 4.3, 'popularity' => 88, 'tags' => ['Gaming', 'Budget']],
-        ['id' => '8', 'brand' => 'Redmi', 'model' => 'Note 13', 'slug' => 'redmi-note-13', 'image' => 'https://images.unsplash.com/photo-1533228876829-65c94e7b5025?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 39999, 'currency' => 'PKR', 'processor' => 'Snapdragon 685', 'refreshRate' => 120, 'rearCamera' => '108MP + 8MP + 2MP', 'battery' => 5000, 'rating' => 4.1, 'popularity' => 82, 'tags' => ['Budget', 'Student']],
-        ['id' => '9', 'brand' => 'Realme', 'model' => 'Narzo 70', 'slug' => 'realme-narzo-70', 'image' => 'https://images.unsplash.com/photo-1574944985070-8f3ebc6b79d2?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 36999, 'currency' => 'PKR', 'processor' => 'Dimensity 7050', 'refreshRate' => 120, 'rearCamera' => '50MP + 2MP', 'battery' => 5000, 'rating' => 4.0, 'popularity' => 84, 'tags' => ['Budget', 'Battery']],
-    ];
-
     $suggested = $suggested ?? collect();
     $formatPrice = fn ($n) => 'PKR ' . number_format($n);
-
-    $recommend = function (string $query) use ($mobiles, $formatPrice) {
-        $q = strtolower($query);
-        preg_match('/(\d{2,7})/', $q, $matches);
-        $budget = isset($matches[1]) ? (int) $matches[1] : null;
-        $list = collect($mobiles);
-        $category = 'general';
-
-        if (preg_match('/gaming|game/', $q)) {
-            $list = $list->filter(fn ($mobile) => in_array('Gaming', $mobile['tags']) || $mobile['refreshRate'] >= 120);
-            $category = 'gaming';
-        } elseif (preg_match('/camera|photo/', $q)) {
-            $list = $list->filter(fn ($mobile) => in_array('Camera', $mobile['tags']) || (int) $mobile['rearCamera'] >= 50);
-            $category = 'camera';
-        } elseif (preg_match('/battery|endurance/', $q)) {
-            $list = $list->filter(fn ($mobile) => $mobile['battery'] >= 4500 || in_array('Battery', $mobile['tags']));
-            $category = 'battery';
-        } elseif (preg_match('/student|budget|cheap|affordable/', $q)) {
-            $list = $list->filter(fn ($mobile) => $mobile['price'] < 60000 || in_array('Student', $mobile['tags']) || in_array('Budget', $mobile['tags']));
-            $category = 'budget';
-        } elseif (preg_match('/business|work/', $q)) {
-            $list = $list->filter(fn ($mobile) => in_array('Business', $mobile['tags']) || in_array('Premium', $mobile['tags']));
-            $category = 'business';
-        } elseif (preg_match('/iphone|apple/', $q)) {
-            $list = $list->filter(fn ($mobile) => $mobile['brand'] === 'Apple');
-        } elseif (preg_match('/samsung|galaxy/', $q)) {
-            $list = $list->filter(fn ($mobile) => $mobile['brand'] === 'Samsung');
-        }
-
-        if ($budget) {
-            $list = $list->filter(fn ($mobile) => $mobile['price'] <= $budget);
-        }
-
-        $matches = $list->sortByDesc(fn ($mobile) => $mobile['rating'] + ($mobile['popularity'] / 100))->take(3)->values()->all();
-        $text = count($matches)
-            ? 'Here are my top picks for ' . ($category === 'general' ? 'your query' : "the best {$category} phones") . ($budget ? ' under ' . $formatPrice($budget) : '') . ':'
-            : "I couldn't find matches. Try broadening your budget or category.";
-
-        return ['text' => $text, 'matches' => $matches];
-    };
-
     $initialQuery = request('q');
     $initialMessages = $initialQuery
-        ? [['role' => 'user', 'text' => $initialQuery], ['role' => 'assistant'] + $recommend($initialQuery)]
+        ? [['role' => 'user', 'text' => $initialQuery], ['role' => 'assistant'] + app(\App\Repositories\AiRecommendationRepository::class)->recommend($initialQuery)]
         : [['role' => 'assistant', 'text' => "Hi! I'm your mobile buying assistant. Tell me your budget and needs, or pick a suggested prompt below.", 'matches' => []]];
 @endphp
 
@@ -149,7 +96,6 @@
 
 <script>
     (() => {
-        const mobiles = @json($mobiles);
         const mobileShowBase = @json(url('/mobiles'));
         const messages = document.querySelector('#aiMessages');
         const form = document.querySelector('#aiForm');
@@ -157,45 +103,6 @@
 
         function formatPrice(value) {
             return new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', maximumFractionDigits: 0 }).format(value);
-        }
-
-        function recommend(query) {
-            const q = query.toLowerCase();
-            const priceMatch = q.match(/(\d{2,7})/);
-            const budget = priceMatch ? parseInt(priceMatch[1], 10) : null;
-            let list = [...mobiles];
-            let category = 'general';
-
-            if (/gaming|game/.test(q)) {
-                list = list.filter((mobile) => mobile.tags.includes('Gaming') || mobile.refreshRate >= 120);
-                category = 'gaming';
-            } else if (/camera|photo/.test(q)) {
-                list = list.filter((mobile) => mobile.tags.includes('Camera') || parseInt(mobile.rearCamera, 10) >= 50);
-                category = 'camera';
-            } else if (/battery|endurance/.test(q)) {
-                list = list.filter((mobile) => mobile.battery >= 4500 || mobile.tags.includes('Battery'));
-                category = 'battery';
-            } else if (/student|budget|cheap|affordable/.test(q)) {
-                list = list.filter((mobile) => mobile.price < 60000 || mobile.tags.includes('Student') || mobile.tags.includes('Budget'));
-                category = 'budget';
-            } else if (/business|work/.test(q)) {
-                list = list.filter((mobile) => mobile.tags.includes('Business') || mobile.tags.includes('Premium'));
-                category = 'business';
-            } else if (/iphone|apple/.test(q)) {
-                list = list.filter((mobile) => mobile.brand === 'Apple');
-            } else if (/samsung|galaxy/.test(q)) {
-                list = list.filter((mobile) => mobile.brand === 'Samsung');
-            }
-
-            if (budget) list = list.filter((mobile) => mobile.price <= budget);
-            list = list.sort((a, b) => (b.rating - a.rating) + ((b.popularity - a.popularity) / 100)).slice(0, 3);
-
-            return {
-                text: list.length
-                    ? `Here are my top picks for ${category === 'general' ? 'your query' : `the best ${category} phones`}${budget ? ` under ${formatPrice(budget)}` : ''}:`
-                    : "I couldn't find matches. Try broadening your budget or category.",
-                matches: list
-            };
         }
 
         function escapeHtml(value) {
@@ -231,7 +138,7 @@
             `);
         }
 
-        function send(text, usageUrl = null) {
+        async function send(text, usageUrl = null) {
             const trimmed = text.trim();
             if (!trimmed) return;
             if (usageUrl) {
@@ -244,11 +151,25 @@
                     credentials: 'same-origin',
                 });
             }
-            const result = recommend(trimmed);
             appendMessage('user', trimmed);
-            appendMessage('assistant', result.text, result.matches);
             input.value = '';
             history.replaceState(null, '', `${location.pathname}?q=${encodeURIComponent(trimmed)}`);
+            const response = await fetch(@json(route('ai.recommend')), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json',
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ query: trimmed }),
+            });
+            if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+                appendMessage('assistant', 'I could not load recommendations just now. Please try again.');
+                return;
+            }
+            const result = await response.json();
+            appendMessage('assistant', result.text, result.matches);
             messages.parentElement.scrollIntoView({ block: 'end', behavior: 'smooth' });
         }
 

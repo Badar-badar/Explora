@@ -54,3 +54,24 @@ test('site settings reject invalid identity values', function () {
 
     expect(SiteSetting::count())->toBe(0);
 });
+
+test('admin can edit homepage searches and testimonials which render from saved settings', function () {
+    $this->put(route('admin.settings.update'), [
+        'site_name' => 'Explora',
+        'contact_email' => 'hello@explora.test',
+        'enable_ai' => '1',
+        'show_upcoming' => '1',
+        'popular_searches' => ['Phones under 50k', 'Best camera phones'],
+        'testimonials' => [
+            ['name' => 'Sam Reader', 'role' => 'Photographer', 'quote' => 'Found a camera phone that fits my budget.', 'avatar' => 'https://example.com/sam.jpg'],
+        ],
+    ])->assertRedirect(route('admin.settings'));
+
+    $this->get(route('home'))->assertOk()
+        ->assertSee('Phones under 50k')->assertSee('Best camera phones')
+        ->assertSee('Sam Reader')->assertSee('Found a camera phone that fits my budget.')
+        ->assertDontSee('Ayesha K.');
+
+    expect(SiteSetting::where('key', 'popular_searches')->first()->value)->toBe(['Phones under 50k', 'Best camera phones'])
+        ->and(SiteSetting::where('key', 'testimonials')->first()->value[0]['name'])->toBe('Sam Reader');
+});
