@@ -1,0 +1,83 @@
+@php
+    $nav = [
+        ['href' => route('mobiles'), 'label' => 'Mobiles', 'route' => 'mobiles'],
+        ['href' => route('brands'), 'label' => 'Brands', 'route' => 'brands'],
+        ['href' => route('upcoming'), 'label' => 'Upcoming', 'route' => 'upcoming'],
+        ['href' => route('compare'), 'label' => 'Compare', 'route' => 'compare'],
+        ['href' => route('ai'), 'label' => 'AI Assistant', 'route' => 'ai'],
+        ['href' => route('reviews'), 'label' => 'Reviews', 'route' => 'reviews'],
+    ];
+    $searchPhones = collect($searchPhones ?? []);
+@endphp
+
+<header class="site-header sticky-top">
+    <div class="header-shell d-flex align-items-center gap-4">
+        <a href="{{ route('home') }}" class="brand-link d-flex align-items-center gap-3 shrink-0">
+            <span class="brand-mark">
+                <i class="bi bi-compass"></i>
+            </span>
+            <span class="d-none d-sm-flex flex-column lh-1">
+                <span class="font-display fw-bold brand-title tracking-tight">Explora</span>
+                <span class="brand-kicker">mobile intelligence</span>
+            </span>
+        </a>
+
+        <nav class="d-none d-md-flex align-items-center header-nav">
+            @foreach ($nav as $item)
+                <a href="{{ $item['href'] }}" class="nav-pill {{ request()->routeIs($item['route']) ? 'active' : '' }}">
+                    {{ $item['label'] }}
+                </a>
+            @endforeach
+        </nav>
+
+        <div class="ms-auto search-wrap" data-header-search data-phones='@json($searchPhones)'>
+            <div class="position-relative">
+                <i class="bi bi-search search-icon"></i>
+                <input class="form-control search-input" type="search" placeholder="Search phones, brands..." data-header-search-input autocomplete="off">
+                <div class="search-results" data-header-search-results>
+                    @foreach ($searchPhones->take(5) as $phone)
+                        <a href="{{ $phone['url'] }}" class="search-result" data-search-result>
+                            <img src="{{ $phone['image'] }}" alt="{{ $phone['name'] }}">
+                            <span class="min-w-0">
+                                <span class="d-block text-sm fw-semibold text-truncate">{{ $phone['name'] }}</span>
+                                <span class="d-block text-xs text-muted text-truncate">{{ $phone['meta'] }}</span>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        <a href="{{ route('compare') }}" class="btn btn-explora-outline header-action d-none d-sm-inline-flex rounded-pill align-items-center gap-2" data-compare-link>
+            <i class="bi bi-sliders2-vertical"></i>
+            <span>Compare</span>
+            <span class="badge compare-badge" data-compare-count>0</span>
+        </a>
+        <a href="{{ route('ai') }}" class="btn btn-explora header-action d-none d-sm-inline-flex rounded-pill align-items-center gap-2" data-ask-ai-link>
+            <i class="bi bi-stars"></i>
+            <span>Ask AI</span>
+        </a>
+
+        <button class="btn btn-ghost d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-label="Open menu">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+    </div>
+</header>
+
+<div class="offcanvas offcanvas-end mobile-sheet" tabindex="-1" id="mobileMenu">
+    <div class="offcanvas-header">
+        <div class="d-flex align-items-center gap-2">
+            <span class="brand-mark"><i class="bi bi-compass"></i></span>
+            <span class="fw-bold">Explora</span>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="d-flex flex-column gap-1">
+            @foreach ($nav as $item)
+                <a href="{{ $item['href'] }}" class="mobile-nav-link">{{ $item['label'] }}</a>
+            @endforeach
+            <a href="{{ route('admin') }}" class="mobile-nav-link text-muted">Admin</a>
+        </div>
+    </div>
+</div>
