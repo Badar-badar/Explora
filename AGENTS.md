@@ -59,6 +59,14 @@
 - Ran `php artisan migrate --seed`; migrations completed. Seeding initially stopped because the sample user omitted a required password; added a sample password and reran `php artisan db:seed` successfully.
 - Full test suite passed: 23 tests, 40 assertions. Route registration and Blade compilation passed. Database migrations and sample seeding have been applied to the configured `explora_database` MySQL database.
 
+### 2026-12-19 — Dynamic admin article management
+
+- Added ArticleRepository methods for admin listing, lookup, create/update, publication toggle, and deletion.
+- Added store/update Article Form Requests and an ArticleController; connected the admin Blog routes to database-backed actions.
+- Replaced mock Blog list/create/edit/preview views with database-backed forms and controls for draft/published status, publishing/unpublishing, and deleting articles.
+- Updated route-render test fixtures to use a seeded article and added feature coverage for creating, editing, publishing, unpublishing, public visibility, and deleting articles.
+- Full test suite passed: 25 tests, 61 assertions. PHP syntax, route registration, and Blade compilation checks passed. No schema change or migration was needed.
+
 ### 2026-12-19 — Move brand/category validation and logic into layers
 
 - Added store/update Form Requests for brands and categories; validation rules and generated-slug normalization now live in those request classes.

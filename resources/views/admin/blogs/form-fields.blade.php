@@ -1,0 +1,6 @@
+<label class="form-label">Title<input name="title" value="{{ old('title', $blog?->title) }}" class="form-control" required maxlength="255"></label>
+<div class="grid gap-4 sm:grid-cols-2"><label class="form-label">Slug (optional)<input name="slug" value="{{ old('slug', $blog?->slug) }}" class="form-control"></label><label class="form-label">Category<input name="category" value="{{ old('category', $blog?->category) }}" class="form-control" required maxlength="100"></label></div>
+<label class="form-label">Cover image URL<input name="cover_image" type="url" value="{{ old('cover_image', $blog?->cover_image) }}" class="form-control"></label>
+<label class="form-label">Excerpt<textarea name="excerpt" maxlength="500" rows="3" class="form-control">{{ old('excerpt', $blog?->excerpt) }}</textarea></label>
+<label class="form-label">Article content<textarea name="content" rows="12" class="form-control" required>{{ old('content', $blog?->content) }}</textarea></label>
+<label class="form-label">Publication status<select name="status" class="form-select"><option value="Draft" @selected(old('status', $blog?->status ?? 'Draft') === 'Draft')>Draft</option><option value="Active" @selected(old('status', $blog?->status) === 'Active')>Published</option></select></label>

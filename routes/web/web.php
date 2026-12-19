@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\MobileController;
 use App\Http\Controllers\Admin\CommentController;
+use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\MobileController as PublicMobileController;
 use App\Repositories\BrandRepository;
 use App\Repositories\CategoryRepository;
@@ -113,25 +114,14 @@ Route::prefix('admin')->group(function () {
         ]);
     })->name('admin.specifications.edit');
 
-    Route::view('/blogs', 'admin.blogs.index', ['title' => 'Manage Blogs'])->name('admin.blogs');
-
-    Route::get('/blogs/create', function () {
-        return view('admin.blogs.create', ['title' => 'New Blog Post']);
-    })->name('admin.blogs.create');
-
-    Route::get('/blogs/{slug}', function (string $slug) {
-        $blog = MockData::findBlog($slug);
-        abort_unless($blog, 404);
-
-        return view('admin.blogs.show', ['title' => $blog['title'], 'blog' => $blog]);
-    })->name('admin.blogs.show');
-
-    Route::get('/blogs/{slug}/edit', function (string $slug) {
-        $blog = MockData::findBlog($slug);
-        abort_unless($blog, 404);
-
-        return view('admin.blogs.edit', ['title' => "Edit {$blog['title']}", 'blog' => $blog]);
-    })->name('admin.blogs.edit');
+    Route::get('/blogs', [ArticleController::class, 'index'])->name('admin.blogs');
+    Route::get('/blogs/create', [ArticleController::class, 'create'])->name('admin.blogs.create');
+    Route::post('/blogs', [ArticleController::class, 'store'])->name('admin.blogs.store');
+    Route::get('/blogs/{slug}/edit', [ArticleController::class, 'edit'])->name('admin.blogs.edit');
+    Route::get('/blogs/{slug}', [ArticleController::class, 'show'])->name('admin.blogs.show');
+    Route::put('/blogs/{article:slug}', [ArticleController::class, 'update'])->name('admin.blogs.update');
+    Route::patch('/blogs/{article:slug}/publication', [ArticleController::class, 'toggle'])->name('admin.blogs.publication');
+    Route::delete('/blogs/{article:slug}', [ArticleController::class, 'destroy'])->name('admin.blogs.destroy');
 
     Route::get('/comments', [CommentController::class, 'index'])->name('admin.comments');
     Route::patch('/comments/{comment}/approve', [CommentController::class, 'approve'])->name('admin.comments.approve');
