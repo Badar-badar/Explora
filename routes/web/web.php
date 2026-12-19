@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\MobileController;
 use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\SpecificationController;
 use App\Http\Controllers\MobileController as PublicMobileController;
 use App\Repositories\BrandRepository;
 use App\Repositories\CategoryRepository;
@@ -102,17 +103,11 @@ Route::prefix('admin')->group(function () {
     Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
 
-    Route::view('/specifications', 'admin.specifications.index', ['title' => 'Manage Specifications'])->name('admin.specifications');
-
-    Route::get('/specifications/{slug}/edit', function (string $slug) {
-        $specification = MockData::findSpecification($slug);
-        abort_unless($specification, 404);
-
-        return view('admin.specifications.edit', [
-            'title' => "Edit {$specification['key']}",
-            'specification' => $specification,
-        ]);
-    })->name('admin.specifications.edit');
+    Route::get('/specifications', [SpecificationController::class, 'index'])->name('admin.specifications');
+    Route::post('/specifications', [SpecificationController::class, 'store'])->name('admin.specifications.store');
+    Route::get('/specifications/{slug}/edit', [SpecificationController::class, 'edit'])->name('admin.specifications.edit');
+    Route::put('/specifications/{specification:slug}', [SpecificationController::class, 'update'])->name('admin.specifications.update');
+    Route::delete('/specifications/{specification:slug}', [SpecificationController::class, 'destroy'])->name('admin.specifications.destroy');
 
     Route::get('/blogs', [ArticleController::class, 'index'])->name('admin.blogs');
     Route::get('/blogs/create', [ArticleController::class, 'create'])->name('admin.blogs.create');

@@ -1,84 +1,39 @@
 @extends('admin.layout.app')
 
 @section('content')
-<div class="space-y-8">
-    <!-- Page Header -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight">Specifications</h1>
-            <p class="text-sm text-muted-foreground">Global spec catalog used across mobiles</p>
+<div class="grid gap-6 lg:grid-cols-[1fr_340px]">
+    <section class="rounded-xl border bg-white p-5 shadow-sm">
+        <h1 class="mb-1 text-2xl font-semibold">Specifications ({{ $specifications->count() }})</h1>
+        <p class="mb-4 text-sm text-muted-foreground">Definitions are available in mobile create and edit forms.</p>
+        @if(session('status'))<div class="alert alert-success">{{ session('status') }}</div>@endif
+        @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
+        <div class="overflow-x-auto">
+            <table class="table align-middle">
+                <thead><tr><th>Group / key</th><th>Type</th><th>Unit</th><th>Mobiles</th><th>Actions</th></tr></thead>
+                <tbody>
+                @forelse($specifications as $specification)
+                    <tr>
+                        <td><div class="fw-semibold">{{ $specification->group }} / {{ $specification->key }}</div><small class="text-muted">{{ $specification->slug }}</small></td>
+                        <td>{{ $specification->type }}</td><td>{{ $specification->unit ?: '—' }}</td><td>{{ $specification->mobiles_count }}</td>
+                        <td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ route('admin.specifications.edit', $specification->slug) }}">Edit</a>
+                            <form action="{{ route('admin.specifications.destroy', $specification) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this specification and its saved mobile values?')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+                        </td>
+                    </tr>
+                @empty<tr><td colspan="5" class="text-muted">No specifications yet.</td></tr>@endforelse
+                </tbody>
+            </table>
         </div>
-        <div>
-            <button class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-white bg-zinc-900 shadow-sm hover:bg-zinc-800 transition border-0">
-                <i data-lucide="plus" class="h-4 w-4"></i> Add Spec Group
-            </button>
-        </div>
-    </div>
-
-    <!-- Main Content Grid -->
-    <div class="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <!-- Specifications Table -->
-        <div class="p-4 border rounded-lg shadow-card bg-white">
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm min-w-[560px]">
-                    <thead class="bg-muted/50 text-left text-xs text-muted-foreground uppercase tracking-wider">
-                        <tr>
-                            <th class="p-3 font-medium">Group</th>
-                            <th class="p-3 font-medium">Key</th>
-                            <th class="p-3 font-medium">Type</th>
-                            <th class="p-3 font-medium">Unit</th>
-                            <th class="p-3 font-medium text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @php
-                            $rows = [
-                                ['group' => 'Display', 'key' => 'Refresh rate', 'type' => 'Number', 'unit' => 'Hz'],
-                                ['group' => 'Display', 'key' => 'Resolution', 'type' => 'Text', 'unit' => ''],
-                                ['group' => 'Performance', 'key' => 'Processor', 'type' => 'Text', 'unit' => ''],
-                                ['group' => 'Performance', 'key' => 'RAM', 'type' => 'Number', 'unit' => 'GB'],
-                                ['group' => 'Camera', 'key' => 'Rear camera', 'type' => 'Text', 'unit' => 'MP'],
-                                ['group' => 'Battery', 'key' => 'Capacity', 'type' => 'Number', 'unit' => 'mAh'],
-                                ['group' => 'Battery', 'key' => 'Charging', 'type' => 'Number', 'unit' => 'W'],
-                                ['group' => 'Network', 'key' => '5G Support', 'type' => 'Boolean', 'unit' => ''],
-                            ];
-
-                            $rows = collect($rows)
-                                ->map(fn ($row) => $row + ['slug' => str("{$row['group']} {$row['key']}")->slug()->toString()])
-                                ->all();
-                        @endphp
-                        @foreach($rows as $i => $r)
-                        <tr class="border-t hover:bg-muted/30">
-                            <td class="p-3 text-muted-foreground">{{ $r['group'] }}</td>
-                            <td class="p-3 font-medium">{{ $r['key'] }}</td>
-                            <td class="p-3">{{ $r['type'] }}</td>
-                            <td class="p-3">{{ $r['unit'] ?: '—' }}</td>
-                            <td class="p-3 text-right">
-                                <a href="{{ route('admin.specifications.edit', $r['slug']) }}" class="inline-flex items-center p-1 rounded hover:bg-muted/20" title="Edit">
-                                    <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
-                                </a>
-                                <button class="inline-flex items-center p-1 rounded hover:bg-muted/20 text-rose-500" title="Delete">
-                                    <i data-lucide="trash" class="h-3.5 w-3.5"></i>
-                                </button>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <!-- Add Specification Form -->
-        <div class="p-5 h-fit border rounded-lg shadow-card bg-white">
-            <div class="font-semibold mb-3">Add specification</div>
-            <div class="space-y-3">
-                <input type="text" placeholder="Group (e.g. Display)" class="w-full rounded-md border border-input bg-transparent px-3 py-1 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
-                <input type="text" placeholder="Key (e.g. Refresh rate)" id="spec-key" class="w-full rounded-md border border-input bg-transparent px-3 py-1 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
-                <input type="text" placeholder="Unit (optional)" class="w-full rounded-md border border-input bg-transparent px-3 py-1 text-base focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" />
-                <button class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md text-sm font-medium text-white bg-zinc-900 hover:bg-zinc-800 transition">
-                    <i data-lucide="plus" class="h-4 w-4"></i> Add
-                </button>
-            </div>
-        </div>
-    </div>
+    </section>
+    <section class="h-fit rounded-xl border bg-white p-5 shadow-sm">
+        <h2 class="mb-3 text-lg font-semibold">Add specification</h2>
+        <form action="{{ route('admin.specifications.store') }}" method="POST" class="space-y-3">@csrf
+            <label class="form-label">Group<input class="form-control" name="group" value="{{ old('group') }}" placeholder="Display" required></label>
+            <label class="form-label">Key<input class="form-control" name="key" value="{{ old('key') }}" placeholder="Refresh rate" required></label>
+            <label class="form-label">Type<select class="form-select" name="type" required>@foreach(['Text', 'Number', 'Boolean'] as $type)<option value="{{ $type }}" @selected(old('type', 'Text') === $type)>{{ $type }}</option>@endforeach</select></label>
+            <label class="form-label">Unit (optional)<input class="form-control" name="unit" value="{{ old('unit') }}" placeholder="Hz"></label>
+            <label class="form-label">Sort order<input class="form-control" type="number" min="0" max="65535" name="sort_order" value="{{ old('sort_order', 0) }}"></label>
+            <button class="btn btn-dark w-100">Add specification</button>
+        </form>
+    </section>
 </div>
 @endsection

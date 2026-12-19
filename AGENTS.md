@@ -73,3 +73,10 @@
 - Added BrandRepository and CategoryRepository for database reads/writes, image storage/deletion, and brand deletion constraints. Public brand/category route lookups now use repositories.
 - Reduced brand/category controllers to coordinating validated requests, repository calls, and responses.
 - PHP lint passed for requests, repositories, controllers, and web routes; Laravel route-list checks passed for brand/category admin routes; Blade view caching passed. Database migrations and full application tests were not run.
+
+### 2026-12-19 — Dynamic admin specification management
+
+- Added SpecificationRepository admin listing and CRUD methods, store/update Form Requests, and an admin SpecificationController; registered database-backed list, create, edit, update, and delete routes.
+- Replaced mock specification screens with working database forms, validation feedback, mobile usage counts, and delete controls.
+- Added feature coverage confirming new definitions appear in the mobile form and public phone specifications, plus update/delete behavior.
+- Full test suite passed: 27 tests, 74 assertions. PHP syntax checks, specification route registration, and Blade view caching passed. No migration was needed.
