@@ -1,137 +1,56 @@
 <?php
 
 use App\Support\MockData;
+use App\Http\Controllers\Admin\BrandController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\MobileController;
+use App\Http\Controllers\MobileController as PublicMobileController;
+use App\Repositories\BrandRepository;
+use App\Repositories\CategoryRepository;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 
 View::composer('partials.header', function ($view) {
-    $view->with('searchPhones', collect(MockData::mobileCatalog())
-        ->map(fn ($phone) => [
-            'name' => "{$phone['brand']} {$phone['model']}",
-            'brand' => $phone['brand'],
-            'model' => $phone['model'],
-            'meta' => $phone['processor'],
-            'image' => $phone['image'],
-            'url' => route('mobiles.show', ['slug' => $phone['slug']]),
-        ])
-        ->values());
+    $view->with('searchPhones', app(\App\Repositories\MobileRepository::class)->catalog()->map(fn ($phone) => [
+        'name' => "{$phone['brand']} {$phone['model']}", 'brand' => $phone['brand'], 'model' => $phone['model'],
+        'meta' => $phone['processor'], 'image' => $phone['image'], 'url' => route('mobiles.show', ['slug' => $phone['slug']]),
+    ])->values());
 });
 
 Route::get('/', function () {
-    return view('pages.home', ['title' => 'Explora']);
+    return view('pages.home', [
+        'title' => 'Explora',
+        'brands' => app(BrandRepository::class)->activeNames()->all(),
+        'categories' => app(CategoryRepository::class)->activeForPublic()->map(fn ($category) => ['icon' => $category->icon ?: 'bi-grid', 'label' => $category->name, 'tint' => 'category-violet', 'slug' => $category->slug])->all(),
+        'phones' => app(\App\Repositories\MobileRepository::class)->catalog()->all(),
+    ]);
 })->name('home');
 
-Route::get('/mobiles', function (Request $request) {
-    $phones = collect(MockData::mobileCatalog());
-    $query = $request->query();
-    $selectedSearch = trim((string) $request->query('search', ''));
+Route::get('/mobiles', [PublicMobileController::class, 'index'])->name('mobiles');
 
-    $selectedBrands = array_values(array_filter((array) $request->query('brand', [])));
-    $selectedRam = array_map('intval', array_filter((array) $request->query('ram', [])));
-    $selectedStorage = array_map('intval', array_filter((array) $request->query('storage', [])));
-    $selectedNetwork = array_values(array_filter((array) $request->query('network', [])));
-    $selectedStatus = array_values(array_filter((array) $request->query('status', [])));
-    $selectedCategory = array_values(array_filter((array) $request->query('category', [])));
-    $selectedRefresh = array_map('intval', array_filter((array) $request->query('refresh', [])));
-    $selectedRating = array_map('floatval', array_filter((array) $request->query('rating', []), fn ($rating) => $rating !== ''));
-    $maxPrice = min(500000, max(0, (int) $request->query('price', 500000)));
-    $sort = $request->query('sort', 'latest');
 
-    $filtered = $phones
-        ->when($selectedSearch !== '', function ($items) use ($selectedSearch) {
-            $search = str($selectedSearch)->lower()->toString();
+Route::get('/mobiles/{slug}', [PublicMobileController::class, 'show'])->name('mobiles.show');
 
-            return $items->filter(function ($phone) use ($search) {
-                $haystack = implode(' ', array_merge([
-                    $phone['brand'],
-                    $phone['model'],
-                    $phone['processor'],
-                    $phone['network'],
-                ], $phone['tags']));
 
-                return str($haystack)->lower()->contains($search);
-            });
-        })
-        ->when($selectedBrands, fn ($items) => $items->whereIn('brand', $selectedBrands))
-        ->when($selectedRam, fn ($items) => $items->whereIn('ram', $selectedRam))
-        ->when($selectedStorage, fn ($items) => $items->whereIn('storage', $selectedStorage))
-        ->when($selectedNetwork, fn ($items) => $items->whereIn('network', $selectedNetwork))
-        ->when($selectedStatus, fn ($items) => $items->whereIn('status', $selectedStatus))
-        ->when($selectedRefresh, fn ($items) => $items->whereIn('refreshRate', $selectedRefresh))
-        ->when($selectedCategory, fn ($items) => $items->filter(fn ($phone) => count(array_intersect($selectedCategory, $phone['tags'])) > 0))
-        ->when($selectedRating, fn ($items) => $items->filter(fn ($phone) => $phone['rating'] >= max($selectedRating)))
-        ->filter(fn ($phone) => $phone['price'] <= $maxPrice)
-        ->values();
-
-    $filtered = match ($sort) {
-        'price_asc' => $filtered->sortBy('price')->values(),
-        'price_desc' => $filtered->sortByDesc('price')->values(),
-        'popularity' => $filtered->sortByDesc('popularity')->values(),
-        'rating' => $filtered->sortByDesc('rating')->values(),
-        default => $filtered,
-    };
-
-    $perPage = 9;
-    $lastPage = max(1, (int) ceil($filtered->count() / $perPage));
-    $page = min(LengthAwarePaginator::resolveCurrentPage(), $lastPage);
-    $paginated = new LengthAwarePaginator(
-        $filtered->forPage($page, $perPage)->values(),
-        $filtered->count(),
-        $perPage,
-        $page,
-        [
-            'path' => $request->url(),
-            'query' => $query,
-        ]
-    );
-
-    return view('pages.mobiles', [
-        'title' => 'All Mobiles',
-        'phones' => $paginated,
-        'allPhones' => $phones,
-        'filters' => [
-            'search' => $selectedSearch,
-            'brand' => $selectedBrands,
-            'ram' => $selectedRam,
-            'storage' => $selectedStorage,
-            'network' => $selectedNetwork,
-            'status' => $selectedStatus,
-            'category' => $selectedCategory,
-            'refresh' => $selectedRefresh,
-            'rating' => $selectedRating,
-            'price' => $maxPrice,
-            'sort' => $sort,
-        ],
-    ]);
-})->name('mobiles');
-
-Route::get('/mobiles/{slug}', function (string $slug) {
-    $phone = MockData::findMobile($slug);
-    abort_unless($phone, 404);
-
-    return view('pages.mobile-detail', [
-        'title' => "{$phone['brand']} {$phone['model']}",
-        'phone' => $phone,
-        'similar' => collect(MockData::mobileCatalog())->where('slug', '!=', $slug)->take(4)->values()->all(),
-    ]);
-})->name('mobiles.show');
-
-Route::view('/brands', 'pages.brands', ['title' => 'All Brands'])->name('brands');
+Route::get('/brands', function () {
+    return view('pages.brands', ['title' => 'All Brands', 'brands' => app(BrandRepository::class)->activeForPublic()]);
+})->name('brands');
 
 Route::get('/brands/{slug}', function (string $slug) {
-    $title = str($slug)->replace('-', ' ')->title()->toString();
+    $brand = app(BrandRepository::class)->findPublic($slug);
 
-    return view('pages.brand-detail', ['title' => $title, 'slug' => $slug]);
+    return view('pages.brand-detail', ['title' => $brand->name, 'brand' => $brand]);
 })->name('brands.detail');
 
-Route::view('/upcoming', 'pages.upcoming-react', ['title' => 'Upcoming Mobiles'])->name('upcoming');
+Route::get('/upcoming', function () {
+    return view('pages.upcoming-react', ['title' => 'Upcoming Mobiles', 'mobiles' => app(\App\Repositories\MobileRepository::class)->catalog(['status' => ['Upcoming']])]);
+})->name('upcoming');
 
 Route::get('/compare', function () {
     return view('pages.compare', [
         'title' => 'Compare Phones',
-        'catalog' => MockData::mobileCatalog(),
+        'catalog' => app(\App\Repositories\MobileRepository::class)->catalog(),
     ]);
 })->name('compare');
 
@@ -152,7 +71,7 @@ Route::get('/price/{range}', function (string $range) {
     return view('pages.price', [
         'title' => $labels[$range] ?? 'Phones by Price',
         'range' => $range,
-        'catalog' => MockData::mobileCatalog(),
+        'catalog' => app(\App\Repositories\MobileRepository::class)->catalog(),
     ]);
 })->name('price');
 
@@ -161,41 +80,23 @@ Route::prefix('admin')->group(function () {
         return view('admin.admin', ['title' => 'Admin Dashboard']);
     })->name('admin');
 
-    Route::get('/mobiles', function () {
-        return view('admin.mobiles.index', [
-            'title' => 'Manage Mobiles',
-            'mobiles' => MockData::mobileCatalog(),
-        ]);
-    })->name('admin.mobiles');
+    Route::get('/mobiles', [MobileController::class, 'index'])->name('admin.mobiles');
+    Route::get('/mobiles/create', [MobileController::class, 'create'])->name('admin.mobiles.create');
+    Route::post('/mobiles', [MobileController::class, 'store'])->name('admin.mobiles.store');
+    Route::get('/mobiles/{mobile:slug}/edit', [MobileController::class, 'edit'])->name('admin.mobiles.edit');
+    Route::put('/mobiles/{mobile:slug}', [MobileController::class, 'update'])->name('admin.mobiles.update');
+    Route::delete('/mobiles/{mobile:slug}', [MobileController::class, 'destroy'])->name('admin.mobiles.destroy');
 
-    Route::get('/mobiles/create', function () {
-        return view('admin.mobiles.create', ['title' => 'Add Mobile']);
-    })->name('admin.mobiles.create');
+    Route::get('/brands', [BrandController::class, 'index'])->name('admin.brands');
+    Route::post('/brands', [BrandController::class, 'store'])->name('admin.brands.store');
+    Route::get('/brands/{brand:slug}/edit', [BrandController::class, 'edit'])->name('admin.brands.edit');
+    Route::put('/brands/{brand}', [BrandController::class, 'update'])->name('admin.brands.update');
+    Route::delete('/brands/{brand}', [BrandController::class, 'destroy'])->name('admin.brands.destroy');
 
-    Route::get('/mobiles/{slug}/edit', function (string $slug) {
-        $phone = MockData::findMobile($slug);
-        abort_unless($phone, 404);
-
-        return view('admin.mobiles.edit', [
-            'title' => "Edit {$phone['brand']} {$phone['model']}",
-            'mobile' => $phone,
-        ]);
-    })->name('admin.mobiles.edit');
-
-    Route::delete('/mobiles/{slug}', function (string $slug) {
-        session()->flash('status', "Mobile $slug deleted (mock).");
-
-        return redirect()->route('admin.mobiles');
-    })->name('admin.mobiles.destroy');
-
-    Route::view('/brands', 'admin.brands.index', ['title' => 'Manage Brands'])->name('admin.brands');
-
-    Route::get('/brands/{slug}/edit', function (string $slug) {
-        $brand = MockData::findBrand($slug);
-        abort_unless($brand, 404);
-
-        return view('admin.brands.edit', ['title' => "Edit {$brand}", 'brand' => $brand, 'slug' => $slug]);
-    })->name('admin.brands.edit');
+    Route::get('/categories', [CategoryController::class, 'index'])->name('admin.categories');
+    Route::post('/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+    Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+    Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
 
     Route::view('/specifications', 'admin.specifications.index', ['title' => 'Manage Specifications'])->name('admin.specifications');
 

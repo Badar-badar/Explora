@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @php
-    $mobiles = [
+    $mobiles = $mobiles ?? [
         [
             'id' => '1',
             'brand' => 'Apple',

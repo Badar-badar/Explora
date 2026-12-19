@@ -1,57 +1,15 @@
 @extends('admin.layout.app')
-
 @section('content')
-    <form action="{{ route('admin.brands') }}" method="GET" onsubmit="alert('{{ $brand }} updated (mock)'); window.location.href='{{ route('admin.brands') }}'; return false;" class="space-y-6">
-        <div class="flex items-center gap-3">
-            <a href="{{ route('admin.brands') }}" class="inline-flex h-9 w-9 items-center justify-center rounded-xl hover:bg-zinc-100 transition text-zinc-600 border border-zinc-200 bg-white">
-                <i data-lucide="arrow-left" class="h-4 w-4"></i>
-            </a>
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Edit Brand</h1>
-                <p class="text-sm text-zinc-500">{{ $brand }}</p>
-            </div>
-            <div class="ml-auto">
-                <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-white bg-zinc-900 hover:bg-zinc-800 shadow-sm transition border-0">
-                    <i data-lucide="save" class="h-4 w-4"></i> Save Changes
-                </button>
-            </div>
-        </div>
-
-        <div class="rounded-2xl border border-zinc-100 bg-white p-6 shadow-sm">
-            <div class="mb-5">
-                <h3 class="font-bold text-zinc-950 text-base">Brand information</h3>
-            </div>
-            <div class="grid gap-4 sm:grid-cols-2">
-                <div>
-                    <label class="mb-1.5 block text-xs font-semibold text-zinc-400 uppercase tracking-widest">Brand name</label>
-                    <input type="text" value="{{ $brand }}" class="flex h-9 w-full rounded-xl border border-zinc-200 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-300">
-                </div>
-                <div>
-                    <label class="mb-1.5 block text-xs font-semibold text-zinc-400 uppercase tracking-widest">Slug</label>
-                    <input type="text" value="{{ $slug }}" class="flex h-9 w-full rounded-xl border border-zinc-200 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-300">
-                </div>
-                <div>
-                    <label class="mb-1.5 block text-xs font-semibold text-zinc-400 uppercase tracking-widest">Country</label>
-                    <input type="text" placeholder="Country of origin" class="flex h-9 w-full rounded-xl border border-zinc-200 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-300">
-                </div>
-                <div>
-                    <label class="mb-1.5 block text-xs font-semibold text-zinc-400 uppercase tracking-widest">Founded</label>
-                    <input type="text" placeholder="Founded year" class="flex h-9 w-full rounded-xl border border-zinc-200 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-300">
-                </div>
-                <div class="sm:col-span-2">
-                    <label class="mb-1.5 block text-xs font-semibold text-zinc-400 uppercase tracking-widest">Description</label>
-                    <textarea rows="3" class="flex w-full rounded-xl border border-zinc-200 bg-transparent px-3.5 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-zinc-300"></textarea>
-                </div>
-            </div>
-        </div>
-
-        <div class="flex justify-end gap-2">
-            <a href="{{ route('admin.brands') }}" class="inline-flex items-center justify-center px-4 py-2 rounded-xl text-sm font-semibold text-zinc-700 bg-white border border-zinc-200 hover:bg-zinc-50 transition text-decoration-none">
-                Cancel
-            </a>
-            <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-white bg-zinc-900 hover:bg-zinc-800 shadow-sm transition border-0">
-                <i data-lucide="save" class="h-4 w-4"></i> Save Changes
-            </button>
-        </div>
-    </form>
+<form action="{{ route('admin.brands.update', $brand) }}" method="POST" enctype="multipart/form-data" class="mx-auto max-w-3xl space-y-5 rounded-2xl border bg-white p-6">@csrf @method('PUT')
+    <div class="flex items-center justify-between"><div><h1 class="text-2xl font-bold">Edit Brand</h1><p class="text-sm text-zinc-500">{{ $brand->name }}</p></div><button class="btn btn-dark">Save changes</button></div>
+    @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
+    <label class="form-label">Brand name<input name="name" value="{{ old('name', $brand->name) }}" class="form-control" required></label>
+    <label class="form-label">Slug<input name="slug" value="{{ old('slug', $brand->slug) }}" class="form-control"></label>
+    <div class="grid gap-4 sm:grid-cols-2"><label class="form-label">Country<input name="country" value="{{ old('country', $brand->country) }}" class="form-control"></label><label class="form-label">Founded year<input name="founded_year" type="number" value="{{ old('founded_year', $brand->founded_year) }}" class="form-control"></label></div>
+    <label class="form-label">Description<textarea name="description" rows="4" class="form-control">{{ old('description', $brand->description) }}</textarea></label>
+    @if($brand->image_url)<img src="{{ $brand->image_url }}" alt="Current {{ $brand->name }} image" class="mb-2 h-20 w-20 rounded object-cover">@endif
+    <label class="form-label">Replace image<input name="image" type="file" accept="image/*" class="form-control"></label>
+    <label class="flex items-center gap-2"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $brand->is_active))> Active and visible publicly</label>
+    <a href="{{ route('admin.brands') }}" class="btn btn-outline-secondary">Cancel</a>
+</form>
 @endsection

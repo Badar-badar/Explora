@@ -2,8 +2,7 @@
 
 @php
     $rupees = fn ($amount) => 'PKR ' . number_format($amount);
-    $brandOrder = ['Apple', 'Samsung', 'Xiaomi', 'Redmi', 'Poco', 'Oppo', 'Vivo', 'Realme', 'OnePlus', 'Infinix', 'Tecno', 'Motorola', 'Google Pixel', 'Honor'];
-    $brands = collect($brandOrder)->merge(collect($allPhones ?? $phones)->pluck('brand'))->unique()->values();
+    $brands = $brands ?? collect();
     $selectedBrands = $filters['brand'] ?? [];
     $selectedRam = array_map('intval', $filters['ram'] ?? []);
     $selectedStorage = array_map('intval', $filters['storage'] ?? []);
@@ -18,7 +17,7 @@
     $filterGroups = [
         ['id' => 'Network', 'name' => 'network', 'label' => 'Network', 'options' => ['4G', '5G'], 'selected' => $selectedNetwork],
         ['id' => 'Status', 'name' => 'status', 'label' => 'Launch', 'options' => ['Latest', 'Upcoming', 'Popular', 'Discontinued'], 'selected' => $selectedStatus],
-        ['id' => 'Category', 'name' => 'category', 'label' => 'Category', 'options' => ['Gaming', 'Camera', 'Budget', 'Premium', 'Battery', 'Student', 'Business'], 'selected' => $selectedCategory],
+        ['id' => 'Category', 'name' => 'category', 'label' => 'Category', 'options' => ($categories ?? collect())->pluck('name')->all(), 'selected' => $selectedCategory],
         ['id' => 'Refresh', 'name' => 'refresh', 'label' => 'Refresh Rate', 'options' => [60, 90, 120, 144], 'selected' => $selectedRefresh],
         ['id' => 'Rating', 'name' => 'rating', 'label' => 'Rating', 'options' => [['Any', 0], ['3+', 3], ['3.5+', 3.5], ['4+', 4], ['4.5+', 4.5]], 'selected' => $selectedRating],
     ];

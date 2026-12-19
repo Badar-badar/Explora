@@ -26,6 +26,7 @@ return new class extends Migration
             $table->unsignedSmallInteger('storage_gb')->nullable()->index();
             $table->unsignedSmallInteger('battery_mah')->nullable();
             $table->unsignedSmallInteger('refresh_rate_hz')->nullable()->index();
+            $table->unsignedSmallInteger('charging_w')->nullable();
             $table->string('rear_camera')->nullable();
             $table->string('front_camera')->nullable();
             $table->decimal('display_size', 3, 1)->nullable();

@@ -10,7 +10,7 @@ class Brand extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'image', 'description', 'is_active'];
+    protected $fillable = ['name', 'slug', 'image', 'description', 'country', 'founded_year', 'is_active'];
 
     protected function casts(): array
     {
@@ -20,5 +20,10 @@ class Brand extends Model
     public function mobiles(): HasMany
     {
         return $this->hasMany(Mobile::class);
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image ? (str_starts_with($this->image, 'http') ? $this->image : \Illuminate\Support\Facades\Storage::disk('public')->url($this->image)) : null;
     }
 }

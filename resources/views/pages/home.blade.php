@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @php
-    $phones = [
+    $phones = $phones ?? [
         ['id' => 1, 'brand' => 'Apple', 'model' => 'iPhone 15 Pro Max', 'slug' => 'apple-iphone-15-pro-max', 'image' => 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 459999, 'old' => 499999, 'status' => 'Latest', 'rating' => 4.9, 'ram' => 8, 'storage' => 256, 'battery' => 4441, 'display' => '6.7', 'network' => '5G', 'processor' => 'Apple A17 Pro', 'camera' => '48MP'],
         ['id' => 2, 'brand' => 'Samsung', 'model' => 'Galaxy S24 Ultra', 'slug' => 'samsung-galaxy-s24-ultra', 'image' => 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 419999, 'old' => 469999, 'status' => 'Popular', 'rating' => 4.8, 'ram' => 12, 'storage' => 512, 'battery' => 5000, 'display' => '6.8', 'network' => '5G', 'processor' => 'Snapdragon 8 Gen 3', 'camera' => '200MP'],
         ['id' => 3, 'brand' => 'Google Pixel', 'model' => 'Pixel 8 Pro', 'slug' => 'google-pixel-8-pro', 'image' => 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 269999, 'old' => 299999, 'status' => 'Latest', 'rating' => 4.7, 'ram' => 12, 'storage' => 256, 'battery' => 5050, 'display' => '6.7', 'network' => '5G', 'processor' => 'Tensor G3', 'camera' => '50MP'],
@@ -16,7 +16,7 @@
         ['id' => 12, 'brand' => 'Apple', 'model' => 'iPhone 16', 'slug' => 'apple-iphone-16', 'image' => 'https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 329999, 'old' => 359999, 'status' => 'Upcoming', 'rating' => 4.7, 'ram' => 8, 'storage' => 256, 'battery' => 4500, 'display' => '6.3', 'network' => '5G', 'processor' => 'Apple A18', 'camera' => '48MP'],
     ];
 
-    $brands = ['Apple', 'Samsung', 'Xiaomi', 'Redmi', 'Poco', 'Oppo', 'Vivo', 'Realme', 'OnePlus', 'Infinix', 'Tecno', 'Motorola', 'Google Pixel', 'Honor', 'Huawei', 'Nothing'];
+    $brands = $brands ?? [];
     $latest = array_slice(array_values(array_filter($phones, fn ($phone) => $phone['status'] === 'Latest')), 0, 4);
     $popular = array_slice(array_values(array_filter($phones, fn ($phone) => in_array($phone['status'], ['Popular', 'Latest']))), 0, 4);
     $budget = array_slice(array_values(array_filter($phones, fn ($phone) => $phone['price'] < 50000)), 0, 4);
@@ -25,7 +25,7 @@
     $editorPick = $phones[0];
     $comparisons = [[$phones[0], $phones[1]], [$phones[2], $phones[3]], [$phones[4], $phones[6]], [$phones[7], $phones[8]]];
 
-    $categories = [
+    $categories = $categories ?? [
         ['icon' => 'bi-controller', 'label' => 'Gaming', 'tint' => 'category-violet'],
         ['icon' => 'bi-camera', 'label' => 'Camera', 'tint' => 'category-amber'],
         ['icon' => 'bi-battery-full', 'label' => 'Battery', 'tint' => 'category-emerald'],

@@ -15,7 +15,7 @@ class Mobile extends Model
     protected $fillable = [
         'brand_id', 'model', 'slug', 'processor', 'gpu', 'operating_system', 'price', 'old_price',
         'currency', 'status', 'rating', 'popularity', 'ram_gb', 'storage_gb', 'battery_mah',
-        'refresh_rate_hz', 'rear_camera', 'front_camera', 'display_size', 'display_type', 'resolution',
+        'refresh_rate_hz', 'rear_camera', 'front_camera', 'display_size', 'display_type', 'resolution', 'charging_w',
         'network', 'build', 'weight_g', 'colors', 'release_date', 'sim_type', 'warranty', 'description',
         'ai_summary', 'image', 'is_published',
     ];
@@ -26,7 +26,7 @@ class Mobile extends Model
             'price' => 'integer', 'old_price' => 'integer', 'rating' => 'decimal:1',
             'popularity' => 'integer', 'ram_gb' => 'integer', 'storage_gb' => 'integer',
             'battery_mah' => 'integer', 'refresh_rate_hz' => 'integer', 'display_size' => 'decimal:1',
-            'weight_g' => 'integer', 'colors' => 'array', 'release_date' => 'date', 'is_published' => 'boolean',
+            'weight_g' => 'integer', 'charging_w' => 'integer', 'colors' => 'array', 'release_date' => 'date', 'is_published' => 'boolean',
         ];
     }
 

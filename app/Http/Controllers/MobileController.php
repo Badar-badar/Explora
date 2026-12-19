@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\CatalogFilterRequest;
+use App\Repositories\BrandRepository;
+use App\Repositories\CategoryRepository;
+use App\Repositories\MobileRepository;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\View\View;
+
+class MobileController extends Controller
+{
+    public function __construct(
+        private readonly MobileRepository $mobiles,
+        private readonly BrandRepository $brands,
+        private readonly CategoryRepository $categories,
+    ) {}
+
+    public function index(CatalogFilterRequest $request): View
+    {
+        $filters = $request->validated();
+        $filters['search'] = $filters['search'] ?? $filters['q'] ?? '';
+        $filters += ['price' => 500000, 'sort' => 'latest'];
+        $all = $this->mobiles->catalog($filters);
+        $perPage = 9;
+        $page = min(LengthAwarePaginator::resolveCurrentPage(), max(1, (int) ceil($all->count() / $perPage)));
+        $items = new LengthAwarePaginator($all->forPage($page, $perPage)->values(), $all->count(), $perPage, $page, ['path' => $request->url(), 'query' => $request->query()]);
+
+        return view('pages.mobiles', [
+            'title' => 'All Mobiles', 'phones' => $items, 'allPhones' => $all,
+            'brands' => $this->brands->activeNames(), 'categories' => $this->categories->activeForPublic(),
+            'filters' => array_merge(['search' => '', 'brand' => [], 'ram' => [], 'storage' => [], 'network' => [], 'status' => [], 'category' => [], 'refresh' => [], 'rating' => [], 'price' => 500000, 'sort' => 'latest'], $filters),
+        ]);
+    }
+
+    public function show(string $slug): View
+    {
+        $phone = $this->mobiles->findPublished($slug);
+        abort_unless($phone, 404);
+        $similar = $this->mobiles->catalog(['brand' => [$phone['brand']], 'sort' => 'latest'])->where('slug', '!=', $slug)->take(4)->all();
+
+        return view('pages.mobile-detail', ['title' => $phone['brand'] . ' ' . $phone['model'], 'phone' => $phone, 'similar' => $similar]);
+    }
+}

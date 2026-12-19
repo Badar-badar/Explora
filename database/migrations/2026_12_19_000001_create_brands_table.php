@@ -14,6 +14,8 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->string('image')->nullable()->comment('Storage path or externally hosted brand image URL');
             $table->text('description')->nullable();
+            $table->string('country')->nullable();
+            $table->unsignedSmallInteger('founded_year')->nullable();
             $table->boolean('is_active')->default(true)->index();
             $table->timestamps();
         });

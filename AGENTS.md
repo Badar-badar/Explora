@@ -32,3 +32,26 @@
 - Added Eloquent models for Brand, Mobile, Category, Specification, MobileImage, Article, Comment, AiPrompt, and SiteSetting, including their core relationships and casts. Updated User fillable fields and added article/comment relationships.
 - Added migrations for brands (including nullable image path), mobiles, catalog support tables, content tables, and user role/status fields. Existing user migration was left intact.
 - No views, route behavior, or seed data were changed. Migrations and tests were not run.
+
+### 2026-12-19 — Dynamic brands and categories
+
+- Added validated brand/category admin controllers with create, update, and delete actions. Brand image uploads use the public storage disk; deletion is prevented when a brand still has mobile records.
+- Connected public brand listing/detail pages to active database brands and connected the home/catalog brand and category lists to database records.
+- Replaced the mock brand admin UI, added category management and its sidebar entry, and added idempotent initial brand/category seeding.
+- Added country and founded-year fields to the brands migration.
+- PHP lint and Laravel route-list checks passed for the changed controllers, route file, seeder, and brand/category routes. Database migrations and full tests were not run.
+
+### 2026-12-19 — Database-backed mobile catalog and admin CRUD
+
+- Added `MobileRepository` for catalog filtering/sorting, legacy view data mapping, CRUD persistence, and category synchronization; added catalog/mobile Form Requests for query and write validation.
+- Added public catalog/detail controller and admin mobile CRUD controller. Replaced admin mobile list/create/edit forms with database-backed views and routes.
+- Updated the mobile schema with charging watts and made the sample seeder upsert phones, category associations, and gallery images. Made the default sample user seed safe to rerun.
+- Connected public home, catalog, detail, brand details, upcoming, comparison, price, and header phone search to database-backed phone data where their existing views support it.
+- PHP lint passed for the changed mobile classes, migration, seeder, and routes; `route:list --path=mobiles` and Blade view caching passed. No migration, database seeding, or automated tests were run; database-backed behavior therefore still needs verification against the configured local database.
+
+### 2026-12-19 — Move brand/category validation and logic into layers
+
+- Added store/update Form Requests for brands and categories; validation rules and generated-slug normalization now live in those request classes.
+- Added BrandRepository and CategoryRepository for database reads/writes, image storage/deletion, and brand deletion constraints. Public brand/category route lookups now use repositories.
+- Reduced brand/category controllers to coordinating validated requests, repository calls, and responses.
+- PHP lint passed for requests, repositories, controllers, and web routes; Laravel route-list checks passed for brand/category admin routes; Blade view caching passed. Database migrations and full application tests were not run.

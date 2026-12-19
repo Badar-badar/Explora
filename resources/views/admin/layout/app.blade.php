@@ -67,6 +67,7 @@
                 'items' => [
                     ['to' => '/admin/mobiles', 'label' => 'Mobiles', 'icon' => 'smartphone', 'badge' => '50'],
                     ['to' => '/admin/brands', 'label' => 'Brands', 'icon' => 'tag'],
+                    ['to' => '/admin/categories', 'label' => 'Categories', 'icon' => 'shapes'],
                     ['to' => '/admin/specifications', 'label' => 'Specifications', 'icon' => 'list-tree'],
                 ],
             ],
