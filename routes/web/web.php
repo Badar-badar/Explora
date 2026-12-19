@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\MobileController;
 use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\SpecificationController;
+use App\Http\Controllers\Admin\AiPromptController;
+use App\Http\Controllers\AiPromptController as PublicAiPromptController;
 use App\Http\Controllers\MobileController as PublicMobileController;
 use App\Repositories\BrandRepository;
 use App\Repositories\CategoryRepository;
@@ -68,7 +70,13 @@ Route::get('/reviews/{slug}', function (string $slug) {
     return view('pages.review-detail', ['title' => $article->title, 'article' => $article]);
 })->name('reviews.show');
 
-Route::view('/ai', 'pages.ai', ['title' => 'AI Assistant'])->name('ai');
+Route::get('/ai', function () {
+    return view('pages.ai', [
+        'title' => 'AI Assistant',
+        'suggested' => app(\App\Repositories\AiPromptRepository::class)->activePrompts(),
+    ]);
+})->name('ai');
+Route::post('/ai/prompts/{aiPrompt:slug}/use', [PublicAiPromptController::class, 'use'])->name('ai.prompts.use');
 
 Route::get('/price/{range}', function (string $range) {
     $labels = MockData::priceLabels();
@@ -122,14 +130,11 @@ Route::prefix('admin')->group(function () {
     Route::patch('/comments/{comment}/approve', [CommentController::class, 'approve'])->name('admin.comments.approve');
     Route::patch('/comments/{comment}/reject', [CommentController::class, 'reject'])->name('admin.comments.reject');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('admin.comments.destroy');
-    Route::view('/prompts', 'admin.prompts.index', ['title' => 'AI Prompts'])->name('admin.prompts');
-
-    Route::get('/prompts/{slug}/edit', function (string $slug) {
-        $prompt = MockData::findPrompt($slug);
-        abort_unless($prompt, 404);
-
-        return view('admin.prompts.edit', ['title' => 'Edit Prompt', 'prompt' => $prompt]);
-    })->name('admin.prompts.edit');
+    Route::get('/prompts', [AiPromptController::class, 'index'])->name('admin.prompts');
+    Route::post('/prompts', [AiPromptController::class, 'store'])->name('admin.prompts.store');
+    Route::get('/prompts/{slug}/edit', [AiPromptController::class, 'edit'])->name('admin.prompts.edit');
+    Route::put('/prompts/{aiPrompt:slug}', [AiPromptController::class, 'update'])->name('admin.prompts.update');
+    Route::delete('/prompts/{aiPrompt:slug}', [AiPromptController::class, 'destroy'])->name('admin.prompts.destroy');
 
     Route::view('/users', 'admin.users.index', ['title' => 'Manage Users'])->name('admin.users');
 

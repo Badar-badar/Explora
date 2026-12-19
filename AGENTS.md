@@ -80,3 +80,10 @@
 - Replaced mock specification screens with working database forms, validation feedback, mobile usage counts, and delete controls.
 - Added feature coverage confirming new definitions appear in the mobile form and public phone specifications, plus update/delete behavior.
 - Full test suite passed: 27 tests, 74 assertions. PHP syntax checks, specification route registration, and Blade view caching passed. No migration was needed.
+
+### 2026-12-19 — Dynamic AI prompt management
+
+- Added AiPromptRepository, validated store/update Form Requests, and admin/public controllers for prompt CRUD and usage tracking; replaced mock admin routes with database-backed routes.
+- Replaced mock prompt list/edit screens with active status, usage counts, and working create/update/delete forms. Seeded initial examples idempotently and connected active database prompts to the AI Assistant chips.
+- Selecting an AI prompt now increments its usage count; inactive prompts are hidden and cannot be counted.
+- Ran the idempotent AiPromptSeeder against the configured database. Full test suite passed: 29 tests, 93 assertions. PHP syntax, route registration, and Blade view caching checks passed. No migration was needed.

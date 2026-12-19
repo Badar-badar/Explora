@@ -32,6 +32,8 @@ class DatabaseSeeder extends Seeder
             Specification::firstOrCreate(['slug' => $spec['slug']], ['group' => $spec['group'], 'key' => $spec['key'], 'type' => $spec['type'], 'unit' => $spec['unit']]);
         }
 
+        $this->call(AiPromptSeeder::class);
+
         foreach (\App\Support\MockData::mobileCatalog() as $phone) {
             $brand = Brand::where('name', $phone['brand'])->firstOrFail();
             $mobile = Mobile::updateOrCreate(['slug' => $phone['slug']], [

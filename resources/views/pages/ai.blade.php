@@ -14,7 +14,7 @@
         ['id' => '9', 'brand' => 'Realme', 'model' => 'Narzo 70', 'slug' => 'realme-narzo-70', 'image' => 'https://images.unsplash.com/photo-1574944985070-8f3ebc6b79d2?auto=format&fit=crop&w=600&h=800&q=80', 'price' => 36999, 'currency' => 'PKR', 'processor' => 'Dimensity 7050', 'refreshRate' => 120, 'rearCamera' => '50MP + 2MP', 'battery' => 5000, 'rating' => 4.0, 'popularity' => 84, 'tags' => ['Budget', 'Battery']],
     ];
 
-    $suggested = ['Best phone under 50,000', 'Best gaming phone', 'Compare iPhone vs Samsung', 'Best camera phone', 'Best battery phone', 'Best phone for students'];
+    $suggested = $suggested ?? collect();
     $formatPrice = fn ($n) => 'PKR ' . number_format($n);
 
     $recommend = function (string $query) use ($mobiles, $formatPrice) {
@@ -135,7 +135,7 @@
 
     <div class="mt-3 d-flex flex-wrap gap-2">
         @foreach ($suggested as $prompt)
-            <button type="button" class="ai-prompt-chip" data-prompt="{{ $prompt }}">{{ $prompt }}</button>
+            <button type="button" class="ai-prompt-chip" data-prompt="{{ $prompt->text }}" data-prompt-use-url="{{ route('ai.prompts.use', $prompt->slug) }}">{{ $prompt->text }}</button>
         @endforeach
     </div>
 
@@ -231,9 +231,19 @@
             `);
         }
 
-        function send(text) {
+        function send(text, usageUrl = null) {
             const trimmed = text.trim();
             if (!trimmed) return;
+            if (usageUrl) {
+                fetch(usageUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json',
+                    },
+                    credentials: 'same-origin',
+                });
+            }
             const result = recommend(trimmed);
             appendMessage('user', trimmed);
             appendMessage('assistant', result.text, result.matches);
@@ -248,7 +258,7 @@
         });
 
         document.querySelectorAll('.ai-prompt-chip').forEach((button) => {
-            button.addEventListener('click', () => send(button.dataset.prompt || ''));
+            button.addEventListener('click', () => send(button.dataset.prompt || '', button.dataset.promptUseUrl || null));
         });
 
         document.addEventListener('click', (event) => {
