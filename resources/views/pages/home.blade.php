@@ -51,18 +51,18 @@
     <div class="hero-grid"></div>
     <div class="container-page pt-16 pb-20">
         <div class="row align-items-center g-5">
-            <div class="col-lg-7">
+            <div class="{{ ($siteSettings['enable_ai'] ?? true) ? 'col-lg-7' : 'col-lg-12' }}">
                 <span class="badge-soft mb-4">
                     <span class="pulse-dot"></span>
                     <i class="bi bi-stars"></i>
-                    AI-powered mobile discovery
+                    {{ ($siteSettings['enable_ai'] ?? true) ? 'AI-powered mobile discovery' : 'Mobile discovery' }}
                 </span>
                 <h1 class="font-display hero-title fw-bold mb-4">
                     Discover the phone <br class="d-none d-md-block">
                     built for <span class="text-gradient-brand">the way you live.</span>
                 </h1>
                 <p class="hero-copy text-muted mb-4">
-                    Explora curates 50+ smartphones across 16 brands. Filter with precision, compare side-by-side, and let AI recommend your perfect match in seconds.
+                    {{ $siteSettings['site_name'] ?? 'Explora' }} curates smartphones across leading brands. Filter with precision, compare side-by-side{{ ($siteSettings['enable_ai'] ?? true) ? ', and let AI recommend your perfect match in seconds.' : '.' }}
                 </p>
 
                 <form class="hero-search position-relative" action="{{ route('mobiles') }}" method="get">
@@ -99,6 +99,7 @@
             </div>
 
             <div class="col-lg-5">
+                @if($siteSettings['enable_ai'] ?? true)
                 <div class="ai-card text-white">
                     <div class="ai-glow ai-glow-top"></div>
                     <div class="ai-glow ai-glow-bottom"></div>
@@ -119,6 +120,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
 
                 @if ($editorPick)
                 <article class="editor-card mt-4">
@@ -143,7 +145,7 @@
 
 <section class="container-page stats-lift">
     <div class="stat-card">
-        @foreach ([['Mobiles catalogued', '50+'], ['Top brands', count($brands)], ['AI recommendations', '12k'], ['Editor guides', count($blogs)]] as $stat)
+        @foreach ([['Mobiles catalogued', count($phones)], ['Top brands', count($brands)], ...(($siteSettings['enable_ai'] ?? true) ? [['AI recommendations', '12k']] : []), ['Editor guides', count($blogs)]] as $stat)
             <div class="stat-item">
                 <div class="stat-value text-gradient-brand">{{ $stat[1] }}</div>
                 <div class="stat-label">{{ $stat[0] }}</div>
@@ -242,11 +244,14 @@
 
 <section class="container-page py-12">
     <div class="row g-4">
-        @foreach ([
+        @php
+            $features = [
             ['bi-arrow-left-right', 'Compare side-by-side', 'Pick up to 4 phones and see specs, pros and cons, and an AI verdict.', route('compare'), 'category-violet'],
-            ['bi-stars', 'AI recommendations', 'Chat your requirements and get tailored picks with reasoning.', route('ai'), 'category-amber'],
             ['bi-graph-up-arrow', 'Editor guides', 'Curated buying guides for gaming, camera, budget and more.', route('reviews'), 'category-emerald'],
-        ] as $feature)
+            ];
+            if ($siteSettings['enable_ai'] ?? true) array_splice($features, 1, 0, [[ 'bi-stars', 'AI recommendations', 'Chat your requirements and get tailored picks with reasoning.', route('ai'), 'category-amber' ]]);
+        @endphp
+        @foreach ($features as $feature)
             <div class="col-md-4">
                 <a href="{{ $feature[3] }}" class="feature-card {{ $feature[4] }}">
                     <span class="category-icon"><i class="bi {{ $feature[0] }}"></i></span>
@@ -451,6 +456,7 @@
     </div>
 </section>
 
+@if($siteSettings['show_upcoming'] ?? true)
 <section class="container-page py-12">
     <div class="section-head">
         <div>
@@ -499,6 +505,7 @@
         @endforeach
     </div>
 </section>
+@endif
 
 <section class="container-page py-12">
     <div class="section-head">
@@ -531,9 +538,9 @@
             <div class="col-md-8">
                 <div class="mini-kicker text-accent"><i class="bi bi-trophy"></i> Buying guide</div>
                 <h2 class="fw-bold mt-3">Not sure which phone to buy?</h2>
-                <p class="text-white-70 mt-3 mb-4">Answer a few quick questions and let Explora's AI match you to the perfect device based on your budget, use case, and preferences.</p>
+                <p class="text-white-70 mt-3 mb-4">{{ ($siteSettings['enable_ai'] ?? true) ? "Answer a few quick questions and let {$siteSettings['site_name']}'s AI match you to the perfect device based on your budget, use case, and preferences." : 'Compare detailed specifications and find the device that fits your needs.' }}</p>
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="{{ route('ai') }}" class="btn btn-accent btn-lg rounded-pill"><i class="bi bi-lightning-charge"></i> Get AI recommendation</a>
+                    @if($siteSettings['enable_ai'] ?? true)<a href="{{ route('ai') }}" class="btn btn-accent btn-lg rounded-pill"><i class="bi bi-lightning-charge"></i> Get AI recommendation</a>@endif
                     <a href="{{ route('compare') }}" class="btn btn-light-outline btn-lg rounded-pill"><i class="bi bi-arrow-left-right"></i> Start comparing</a>
                 </div>
             </div>

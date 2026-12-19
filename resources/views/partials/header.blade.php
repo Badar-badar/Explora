@@ -2,11 +2,11 @@
     $nav = [
         ['href' => route('mobiles'), 'label' => 'Mobiles', 'route' => 'mobiles'],
         ['href' => route('brands'), 'label' => 'Brands', 'route' => 'brands'],
-        ['href' => route('upcoming'), 'label' => 'Upcoming', 'route' => 'upcoming'],
         ['href' => route('compare'), 'label' => 'Compare', 'route' => 'compare'],
-        ['href' => route('ai'), 'label' => 'AI Assistant', 'route' => 'ai'],
         ['href' => route('reviews'), 'label' => 'Reviews', 'route' => 'reviews'],
     ];
+    if ($siteSettings['show_upcoming'] ?? true) $nav[] = ['href' => route('upcoming'), 'label' => 'Upcoming', 'route' => 'upcoming'];
+    if ($siteSettings['enable_ai'] ?? true) $nav[] = ['href' => route('ai'), 'label' => 'AI Assistant', 'route' => 'ai'];
     $searchPhones = collect($searchPhones ?? []);
 @endphp
 
@@ -17,16 +17,24 @@
                 <i class="bi bi-compass"></i>
             </span>
             <span class="d-none d-sm-flex flex-column lh-1">
-                <span class="font-display fw-bold brand-title tracking-tight">Explora</span>
+                <span class="font-display fw-bold brand-title tracking-tight">{{ $siteSettings['site_name'] ?? 'Explora' }}</span>
                 <span class="brand-kicker">mobile intelligence</span>
             </span>
         </a>
 
         <nav class="d-none d-md-flex align-items-center header-nav">
             @foreach ($nav as $item)
-                <a href="{{ $item['href'] }}" class="nav-pill {{ request()->routeIs($item['route']) ? 'active' : '' }}">
-                    {{ $item['label'] }}
-                </a>
+                @if($item['route'] === 'brands')
+                    <div class="dropdown">
+                        <a href="{{ $item['href'] }}" class="nav-pill dropdown-toggle {{ request()->routeIs('brands*') ? 'active' : '' }}" data-bs-toggle="dropdown" aria-expanded="false">{{ $item['label'] }}</a>
+                        <div class="dropdown-menu shadow border-0 rounded-3">
+                            @foreach($headerBrands as $brand)<a class="dropdown-item" href="{{ route('brands.detail', $brand->slug) }}">{{ $brand->name }}</a>@endforeach
+                            <div class="dropdown-divider"></div><a class="dropdown-item fw-semibold" href="{{ route('brands') }}">All brands</a>
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ $item['href'] }}" class="nav-pill {{ request()->routeIs($item['route']) ? 'active' : '' }}">{{ $item['label'] }}</a>
+                @endif
             @endforeach
         </nav>
 
@@ -53,10 +61,10 @@
             <span>Compare</span>
             <span class="badge compare-badge" data-compare-count>0</span>
         </a>
-        <a href="{{ route('ai') }}" class="btn btn-explora header-action d-none d-sm-inline-flex rounded-pill align-items-center gap-2" data-ask-ai-link>
+        @if($siteSettings['enable_ai'] ?? true)<a href="{{ route('ai') }}" class="btn btn-explora header-action d-none d-sm-inline-flex rounded-pill align-items-center gap-2" data-ask-ai-link>
             <i class="bi bi-stars"></i>
             <span>Ask AI</span>
-        </a>
+        </a>@endif
 
         <button class="btn btn-ghost d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-label="Open menu">
             <i class="bi bi-list fs-4"></i>
@@ -68,7 +76,7 @@
     <div class="offcanvas-header">
         <div class="d-flex align-items-center gap-2">
             <span class="brand-mark"><i class="bi bi-compass"></i></span>
-            <span class="fw-bold">Explora</span>
+            <span class="fw-bold">{{ $siteSettings['site_name'] ?? 'Explora' }}</span>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
@@ -76,6 +84,9 @@
         <div class="d-flex flex-column gap-1">
             @foreach ($nav as $item)
                 <a href="{{ $item['href'] }}" class="mobile-nav-link">{{ $item['label'] }}</a>
+                @if($item['route'] === 'brands')
+                    @foreach($headerBrands as $brand)<a href="{{ route('brands.detail', $brand->slug) }}" class="mobile-nav-link ps-4 text-muted">{{ $brand->name }}</a>@endforeach
+                @endif
             @endforeach
             <a href="{{ route('admin') }}" class="mobile-nav-link text-muted">Admin</a>
         </div>

@@ -8,10 +8,13 @@ use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\SpecificationController;
 use App\Http\Controllers\Admin\AiPromptController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\AiPromptController as PublicAiPromptController;
 use App\Http\Controllers\MobileController as PublicMobileController;
 use App\Repositories\BrandRepository;
 use App\Repositories\CategoryRepository;
+use App\Repositories\SiteSettingRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
@@ -51,6 +54,7 @@ Route::get('/brands/{slug}', function (string $slug) {
 })->name('brands.detail');
 
 Route::get('/upcoming', function () {
+    abort_unless(app(SiteSettingRepository::class)->publicValues()['show_upcoming'], 404);
     return view('pages.upcoming-react', ['title' => 'Upcoming Mobiles', 'mobiles' => app(\App\Repositories\MobileRepository::class)->catalog(['status' => ['Upcoming']])]);
 })->name('upcoming');
 
@@ -71,6 +75,7 @@ Route::get('/reviews/{slug}', function (string $slug) {
 })->name('reviews.show');
 
 Route::get('/ai', function () {
+    abort_unless(app(SiteSettingRepository::class)->publicValues()['enable_ai'], 404);
     return view('pages.ai', [
         'title' => 'AI Assistant',
         'suggested' => app(\App\Repositories\AiPromptRepository::class)->activePrompts(),
@@ -136,14 +141,10 @@ Route::prefix('admin')->group(function () {
     Route::put('/prompts/{aiPrompt:slug}', [AiPromptController::class, 'update'])->name('admin.prompts.update');
     Route::delete('/prompts/{aiPrompt:slug}', [AiPromptController::class, 'destroy'])->name('admin.prompts.destroy');
 
-    Route::view('/users', 'admin.users.index', ['title' => 'Manage Users'])->name('admin.users');
+    Route::get('/users', [UserController::class, 'index'])->name('admin.users');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
 
-    Route::get('/users/{id}/edit', function (string $id) {
-        $user = MockData::findUser($id);
-        abort_unless($user, 404);
-
-        return view('admin.users.edit', ['title' => "Edit {$user['name']}", 'user' => $user]);
-    })->name('admin.users.edit');
-
-    Route::view('/settings', 'admin.settings.index', ['title' => 'Admin Settings'])->name('admin.settings');
+    Route::get('/settings', [SiteSettingController::class, 'edit'])->name('admin.settings');
+    Route::put('/settings', [SiteSettingController::class, 'update'])->name('admin.settings.update');
 });

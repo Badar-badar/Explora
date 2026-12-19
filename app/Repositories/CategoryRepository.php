@@ -16,6 +16,11 @@ class CategoryRepository
         return Category::where('is_active', true)->orderBy('name')->get();
     }
 
+    public function footerLinks(int $limit = 6)
+    {
+        return Category::where('is_active', true)->orderBy('name')->limit($limit)->get(['name', 'slug']);
+    }
+
     public function activeForSelection()
     {
         return Category::where('is_active', true)->orderBy('name')->get(['id', 'name', 'slug', 'icon']);

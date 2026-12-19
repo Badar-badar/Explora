@@ -14,7 +14,7 @@
             <i data-lucide="compass" class="h-5 w-5" stroke-width="2.4"></i>
         </div>
         <div class="min-w-0">
-            <div class="text-sm font-bold text-white leading-tight">Explora</div>
+            <div class="text-sm font-bold text-white leading-tight">{{ $siteSettings['site_name'] ?? 'Explora' }}</div>
             <div class="text-[10px] uppercase tracking-[0.18em] text-white/50">Admin Console</div>
         </div>
     </div>
@@ -50,10 +50,14 @@
             <i data-lucide="sparkles" class="h-4 w-4 text-[var(--admin-sidebar-active)]"></i> Pro tips
         </div>
         <p class="mt-1.5 text-[11px] text-white/60 leading-relaxed">
-            Boost engagement with AI-generated device summaries in every listing.
+            @if($siteSettings['enable_ai'] ?? true)
+                {{ $activePromptCount }} active suggestions are available on the AI Assistant page.
+            @else
+                The AI Assistant is disabled in public site settings.
+            @endif
         </p>
-        <a href="/admin/prompts" class="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--admin-sidebar-active)] hover:underline text-decoration-none">
-            Configure prompts <i data-lucide="arrow-up-right" class="h-3 w-3"></i>
+        <a href="{{ ($siteSettings['enable_ai'] ?? true) ? route('admin.prompts') : route('admin.settings') }}" class="mt-3 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--admin-sidebar-active)] hover:underline text-decoration-none">
+            {{ ($siteSettings['enable_ai'] ?? true) ? 'Configure prompts' : 'Enable AI assistant' }} <i data-lucide="arrow-up-right" class="h-3 w-3"></i>
         </a>
     </div>
 

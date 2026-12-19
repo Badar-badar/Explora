@@ -25,6 +25,16 @@ class BrandRepository
         return Brand::where('is_active', true)->orderBy('name')->pluck('name');
     }
 
+    public function navigationLinks(int $limit = 8)
+    {
+        return Brand::where('is_active', true)->orderBy('name')->limit($limit)->get(['name', 'slug']);
+    }
+
+    public function footerLinks(int $limit = 5)
+    {
+        return $this->navigationLinks($limit);
+    }
+
     public function allForSelection()
     {
         return Brand::orderBy('name')->get(['id', 'name']);

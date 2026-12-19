@@ -26,7 +26,6 @@ test('admin pages render successfully', function (string $path) {
     '/admin/prompts',
     '/admin/prompts/best-phone-under-50000/edit',
     '/admin/users',
-    '/admin/users/u1/edit',
     '/admin/comments',
     '/admin/settings',
 ]);

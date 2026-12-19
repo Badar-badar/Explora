@@ -87,3 +87,24 @@
 - Replaced mock prompt list/edit screens with active status, usage counts, and working create/update/delete forms. Seeded initial examples idempotently and connected active database prompts to the AI Assistant chips.
 - Selecting an AI prompt now increments its usage count; inactive prompts are hidden and cannot be counted.
 - Ran the idempotent AiPromptSeeder against the configured database. Full test suite passed: 29 tests, 93 assertions. PHP syntax, route registration, and Blade view caching checks passed. No migration was needed.
+
+### 2026-12-19 — Dynamic admin user management
+
+- Added UserRepository, validated user search/update Form Requests, and UserController routes for database-backed user listing, editing, and role/status updates.
+- Replaced mock user records and client-only delete/search controls with paginated database results, server-side search, and an access edit form limited to role and status.
+- Added feature coverage for user search, successful role/status updates, and validation rejection of unsupported values. Updated the admin route render fixture to remove its mock user ID.
+- Full test suite passed: 31 tests, 106 assertions. PHP syntax, user route registration, and Blade view caching checks passed. No schema change was needed.
+
+### 2026-12-19 — Dynamic site settings
+
+- Added SiteSettingRepository, an update Form Request, and SiteSettingController routes to read and persist site name, contact email, AI availability, and upcoming-device visibility.
+- Replaced the mock settings controls with a validated form and connected saved identity values to the public title/header/footer; AI and upcoming toggles now control public links, homepage sections, and route availability.
+- Added feature coverage for saving settings, public identity rendering, feature visibility, and invalid values. The first test run exposed missing settings in child view scope; expanded the view composer and reran successfully.
+- Full test suite passed: 34 tests, 126 assertions. PHP syntax, settings route registration, and Blade view caching checks passed. No schema change was needed.
+
+### 2026-12-19 — Dynamic public navigation and admin layout
+
+- Added repository queries for active brand/category navigation links and a database-count-backed AdminNavigationRepository for sidebar badges.
+- Connected the public brand dropdown and footer brand/category sections to active database records; kept upcoming/AI links controlled by saved site settings.
+- Updated admin sidebar branding, AI prompt tip, navigation badges, page heading, and profile display to use site settings, live counts, and the current authenticated user when present. Removed the fake notification indicator and corrected profile menu destinations.
+- Added feature coverage for public brand/category links and dynamic admin identity/counts. Full suite passed: 36 tests, 136 assertions. PHP syntax and Blade compilation checks passed.

@@ -74,7 +74,7 @@
                 <a href="{{ route('compare') }}?phones[]={{ urlencode($phone['slug']) }}" class="btn btn-explora rounded-pill">
                     <i class="bi bi-arrow-left-right"></i> Add to compare
                 </a>
-                <a href="{{ route('ai') }}" class="btn btn-explora-outline rounded-pill"><i class="bi bi-stars"></i> Ask AI</a>
+                @if($siteSettings['enable_ai'] ?? true)<a href="{{ route('ai') }}" class="btn btn-explora-outline rounded-pill"><i class="bi bi-stars"></i> Ask AI</a>@endif
             </div>
 
             <div class="key-spec-grid mt-5">

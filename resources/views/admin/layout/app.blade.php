@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? 'Explora Admin' }}</title>
+    <title>{{ $title ?? $siteSettings['site_name'] . ' Admin' }} · {{ $siteSettings['site_name'] }}</title>
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Google Fonts -->
@@ -55,39 +55,6 @@
 </head>
 <body class="min-h-screen bg-[var(--admin-bg)]">
     @php
-        $navGroups = [
-            [
-                'label' => 'Overview',
-                'items' => [
-                    ['to' => '/admin', 'label' => 'Dashboard', 'icon' => 'layout-dashboard', 'exact' => true],
-                ],
-            ],
-            [
-                'label' => 'Catalog',
-                'items' => [
-                    ['to' => '/admin/mobiles', 'label' => 'Mobiles', 'icon' => 'smartphone', 'badge' => '50'],
-                    ['to' => '/admin/brands', 'label' => 'Brands', 'icon' => 'tag'],
-                    ['to' => '/admin/categories', 'label' => 'Categories', 'icon' => 'shapes'],
-                    ['to' => '/admin/specifications', 'label' => 'Specifications', 'icon' => 'list-tree'],
-                ],
-            ],
-            [
-                'label' => 'Content',
-                'items' => [
-                    ['to' => '/admin/blogs', 'label' => 'Blogs', 'icon' => 'newspaper'],
-                    ['to' => '/admin/comments', 'label' => 'Comments', 'icon' => 'message-square'],
-                    ['to' => '/admin/prompts', 'label' => 'AI Prompts', 'icon' => 'sparkles'],
-                ],
-            ],
-            [
-                'label' => 'System',
-                'items' => [
-                    ['to' => '/admin/users', 'label' => 'Users', 'icon' => 'users'],
-                    ['to' => '/admin/settings', 'label' => 'Settings', 'icon' => 'settings'],
-                ],
-            ],
-        ];
-
         $currentPath = '/' . ltrim(request()->path(), '/');
         $isActive = function($item) use ($currentPath) {
             $to = $item['to'];
@@ -96,6 +63,8 @@
             }
             return $currentPath === $to || strpos($currentPath, $to . '/') === 0;
         };
+        $adminDisplayName = $adminUser?->name ?? 'Admin Console';
+        $adminInitials = collect(explode(' ', $adminDisplayName))->filter()->map(fn ($part) => substr($part, 0, 1))->take(2)->join('');
     @endphp
 
     <!-- Mobile Offcanvas Sidebar Drawer -->
@@ -120,6 +89,8 @@
                 <i data-lucide="menu" class="h-5 w-5"></i>
             </button>
 
+            <div class="flex-1 text-sm font-semibold text-zinc-700">{{ $title ?? $siteSettings['site_name'] . ' Admin' }}</div>
+
             <!-- Search Bar -->
             <div class="relative flex-1 max-w-md">
                 <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400"></i>
@@ -129,22 +100,17 @@
 
             <!-- Header Actions -->
             <div class="ml-auto flex items-center gap-3">
-                <a href="/" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-700 hover:bg-zinc-100 transition-colors text-decoration-none border border-zinc-200 bg-white">
+                <a href="{{ route('home') }}" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-700 hover:bg-zinc-100 transition-colors text-decoration-none border border-zinc-200 bg-white">
                     <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i> View site
                 </a>
                 
-                <button class="relative p-2 rounded-xl text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 border-0 bg-transparent transition-colors">
-                    <i data-lucide="bell" class="h-5 w-5"></i>
-                    <span class="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[var(--admin-sidebar-active)] ring-2 ring-white"></span>
-                </button>
-
                 <!-- Profile Dropdown -->
                 <div class="dropdown">
                     <button class="flex items-center gap-2 rounded-xl pl-1 pr-2 py-1 hover:bg-zinc-100 transition border-0 bg-transparent text-left shadow-none" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <div class="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[var(--admin-primary)] to-[var(--admin-sidebar-active)] text-white text-xs font-bold shadow-sm">AD</div>
+                        <div class="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[var(--admin-primary)] to-[var(--admin-sidebar-active)] text-white text-xs font-bold shadow-sm">{{ $adminInitials }}</div>
                         <div class="hidden md:block">
-                            <div class="text-sm font-semibold leading-tight text-zinc-800">Admin</div>
-                            <div class="text-[11px] text-zinc-500 leading-tight">admin@explora.io</div>
+                            <div class="text-sm font-semibold leading-tight text-zinc-800">{{ $adminDisplayName }}</div>
+                            <div class="text-[11px] text-zinc-500 leading-tight">{{ $adminUser?->email ?? $siteSettings['site_name'] . ' admin' }}</div>
                         </div>
                         <i data-lucide="chevron-down" class="h-4 w-4 text-zinc-400"></i>
                     </button>
@@ -152,19 +118,19 @@
                         <li><span class="dropdown-header text-zinc-500 font-semibold text-xs px-2 py-1.5">My Account</span></li>
                         <li><hr class="dropdown-divider my-1 border-zinc-100"></li>
                         <li>
-                            <a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 border-0 text-decoration-none" href="/admin/settings">
-                                <i data-lucide="user" class="h-4 w-4 text-zinc-400"></i> Profile
+                            <a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 border-0 text-decoration-none" href="{{ route('admin.users') }}">
+                                <i data-lucide="user" class="h-4 w-4 text-zinc-400"></i> Users
                             </a>
                         </li>
                         <li>
-                            <a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 border-0 text-decoration-none" href="/admin/settings">
+                            <a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 border-0 text-decoration-none" href="{{ route('admin.settings') }}">
                                 <i data-lucide="settings" class="h-4 w-4 text-zinc-400"></i> Settings
                             </a>
                         </li>
                         <li><hr class="dropdown-divider my-1 border-zinc-100"></li>
                         <li>
-                            <a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 border-0 text-decoration-none" href="/">
-                                <i data-lucide="log-out" class="h-4 w-4 text-red-400"></i> Exit to site
+                            <a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 border-0 text-decoration-none" href="{{ route('home') }}">
+                                <i data-lucide="external-link" class="h-4 w-4 text-red-400"></i> View public site
                             </a>
                         </li>
                     </ul>
