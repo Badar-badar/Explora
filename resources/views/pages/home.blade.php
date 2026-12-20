@@ -4,7 +4,10 @@
     $phones = collect($phones ?? []);
     $latest = $phones->where('status', 'Latest')->take(4);
     $popular = $phones->whereIn('status', ['Popular', 'Latest'])->sortByDesc('popularity')->take(4);
-    $budget = $phones->reject(fn ($phone) => $phone['status'] === 'Upcoming')->filter(fn ($phone) => $phone['price'] < 50000)->take(4);
+    $budgetRange = $siteSettings['price_ranges']['under-50000'] ?? null;
+    $budget = $budgetRange
+        ? $phones->reject(fn ($phone) => $phone['status'] === 'Upcoming')->filter(fn ($phone) => ($budgetRange['min'] === null || $phone['price'] >= $budgetRange['min']) && ($budgetRange['max'] === null || $phone['price'] < $budgetRange['max']))->take(4)
+        : collect();
     $upcoming = $phones->where('status', 'Upcoming')->take(4);
     $showcase = $phones->take(6);
     $editorPick = $phones->first();
@@ -16,6 +19,7 @@
 
     $popularSearches = $siteSettings['popular_searches'] ?? [];
     $testimonials = $siteSettings['testimonials'] ?? [];
+    $homeCopy = $siteSettings['homepage_copy'];
     $homePrompts = $homePrompts ?? collect();
     $approvedReviews = $phones->flatMap(fn ($phone) => $phone['reviews'] ?? []);
     $approvedReviewCount = $approvedReviews->count();
@@ -35,12 +39,9 @@
                     <i class="bi bi-stars"></i>
                     {{ ($siteSettings['enable_ai'] ?? true) ? 'AI-powered mobile discovery' : 'Mobile discovery' }}
                 </span>
-                <h1 class="font-display hero-title fw-bold mb-4">
-                    Discover the phone <br class="d-none d-md-block">
-                    built for <span class="text-gradient-brand">the way you live.</span>
-                </h1>
+                <h1 class="font-display hero-title fw-bold mb-4">{{ $homeCopy['hero_title'] }}</h1>
                 <p class="hero-copy text-muted mb-4">
-                    {{ $siteSettings['site_name'] ?? 'Explora' }} curates smartphones across leading brands. Filter with precision, compare side-by-side{{ ($siteSettings['enable_ai'] ?? true) ? ', and let AI recommend your perfect match in seconds.' : '.' }}
+                    {{ $siteSettings['site_name'] ?? 'Explora' }} {{ $homeCopy['hero_description'] }}
                 </p>
 
                 <form class="hero-search position-relative" action="{{ route('mobiles') }}" method="get">
@@ -120,7 +121,7 @@
 
 <section class="container-page stats-lift">
     <div class="stat-card">
-        @foreach ([['Mobiles catalogued', count($phones)], ['Top brands', count($brands)], ...(($siteSettings['enable_ai'] ?? true) ? [['AI prompts', $homePrompts->count()]] : []), ['Editor guides', count($blogs)]] as $stat)
+        @foreach ([[$homeCopy['stats_catalog_label'], count($phones)], [$homeCopy['stats_brands_label'], count($brands)], ...(($siteSettings['enable_ai'] ?? true) ? [[$homeCopy['stats_ai_label'], $homePrompts->count()]] : []), [$homeCopy['stats_guides_label'], count($blogs)]] as $stat)
             <div class="stat-item">
                 <div class="stat-value text-gradient-brand">{{ $stat[1] }}</div>
                 <div class="stat-label">{{ $stat[0] }}</div>
@@ -132,9 +133,9 @@
 <section class="container-page py-12">
     <div class="section-head">
         <div>
-            <div class="section-eyebrow">Browse by use case</div>
-            <h2 class="fw-bold">What are you looking for?</h2>
-            <p class="text-muted mb-0">Shortcut to the phones that match your priorities.</p>
+            <div class="section-eyebrow">{{ $homeCopy['use_cases_eyebrow'] }}</div>
+            <h2 class="fw-bold">{{ $homeCopy['use_cases_title'] }}</h2>
+            <p class="text-muted mb-0">{{ $homeCopy['use_cases_description'] }}</p>
         </div>
     </div>
     <div class="row g-3">
@@ -153,8 +154,8 @@
 <section class="container-page py-12">
     <div class="section-head">
         <div>
-            <div class="section-eyebrow">Top manufacturers</div>
-            <h2 class="fw-bold">Shop by brand</h2>
+            <div class="section-eyebrow">{{ $homeCopy['brands_eyebrow'] }}</div>
+            <h2 class="fw-bold">{{ $homeCopy['brands_title'] }}</h2>
         </div>
         <a href="{{ route('brands') }}" class="btn btn-ghost rounded-pill">All brands <i class="bi bi-arrow-right"></i></a>
     </div>
@@ -171,9 +172,9 @@
 <section class="container-page py-12">
     <div class="section-head">
         <div>
-            <div class="section-eyebrow">Just launched</div>
-            <h2 class="fw-bold">Latest mobiles</h2>
-            <p class="text-muted mb-0">Freshly announced devices worth watching.</p>
+            <div class="section-eyebrow">{{ $homeCopy['latest_eyebrow'] }}</div>
+            <h2 class="fw-bold">{{ $homeCopy['latest_title'] }}</h2>
+            <p class="text-muted mb-0">{{ $homeCopy['latest_description'] }}</p>
         </div>
         <a href="{{ route('mobiles') }}" class="btn btn-ghost rounded-pill">Browse all <i class="bi bi-arrow-right"></i></a>
     </div>
@@ -221,10 +222,10 @@
     <div class="row g-4">
         @php
             $features = [
-            ['bi-arrow-left-right', 'Compare side-by-side', 'Pick up to 4 phones and see specs, pros and cons, and an AI verdict.', route('compare'), 'category-violet'],
-            ['bi-graph-up-arrow', 'Editor guides', 'Curated buying guides for gaming, camera, budget and more.', route('reviews'), 'category-emerald'],
+            ['bi-arrow-left-right', $homeCopy['features_compare_title'], $homeCopy['features_compare_description'], route('compare'), 'category-violet'],
+            ['bi-graph-up-arrow', $homeCopy['features_guides_title'], $homeCopy['features_guides_description'], route('reviews'), 'category-emerald'],
             ];
-            if ($siteSettings['enable_ai'] ?? true) array_splice($features, 1, 0, [[ 'bi-stars', 'AI recommendations', 'Chat your requirements and get tailored picks with reasoning.', route('ai'), 'category-amber' ]]);
+            if ($siteSettings['enable_ai'] ?? true) array_splice($features, 1, 0, [[ 'bi-stars', $homeCopy['features_ai_title'], $homeCopy['features_ai_description'], route('ai'), 'category-amber' ]]);
         @endphp
         @foreach ($features as $feature)
             <div class="col-md-4">
@@ -242,8 +243,8 @@
 <section class="container-page py-12">
     <div class="section-head">
         <div>
-            <div class="section-eyebrow">Trending now</div>
-            <h2 class="fw-bold">Popular right now</h2>
+            <div class="section-eyebrow">{{ $homeCopy['popular_eyebrow'] }}</div>
+            <h2 class="fw-bold">{{ $homeCopy['popular_title'] }}</h2>
         </div>
         <a href="{{ route('mobiles') }}" class="btn btn-ghost rounded-pill">See all <i class="bi bi-arrow-right"></i></a>
     </div>
@@ -287,12 +288,13 @@
     </div>
 </section>
 
+@if($budgetRange)
 <section class="container-page py-12">
     <div class="section-head">
         <div>
-            <div class="section-eyebrow">Best value</div>
-            <h2 class="fw-bold">Under Rs 50,000</h2>
-            <p class="text-muted mb-0">Great performance without breaking the bank.</p>
+            <div class="section-eyebrow">{{ $homeCopy['budget_eyebrow'] }}</div>
+            <h2 class="fw-bold">{{ $budgetRange['label'] }}</h2>
+            <p class="text-muted mb-0">{{ $budgetRange['description'] }}</p>
         </div>
         <a href="{{ route('price', 'under-50000') }}" class="btn btn-ghost rounded-pill">All <i class="bi bi-arrow-right"></i></a>
     </div>
@@ -335,13 +337,14 @@
         @endforeach
     </div>
 </section>
+@endif
 
 <section class="container-page py-12">
     <div class="section-head">
         <div>
-            <div class="section-eyebrow">Head to head</div>
-            <h2 class="fw-bold">Popular comparisons</h2>
-            <p class="text-muted mb-0">See how flagship rivals stack up on specs, price, and value.</p>
+            <div class="section-eyebrow">{{ $homeCopy['comparisons_eyebrow'] }}</div>
+            <h2 class="fw-bold">{{ $homeCopy['comparisons_title'] }}</h2>
+            <p class="text-muted mb-0">{{ $homeCopy['comparisons_description'] }}</p>
         </div>
         <a href="{{ route('compare') }}" class="btn btn-ghost rounded-pill">Open compare <i class="bi bi-arrow-right"></i></a>
     </div>
@@ -380,9 +383,9 @@
     <div class="container-page">
         <div class="section-head">
             <div>
-                <div class="section-eyebrow text-accent">Spotlight</div>
-                <h2 class="fw-bold">Flagships worth every rupee</h2>
-                <p class="text-white-70 mb-0">Hand-picked devices leading the charts on performance, imaging, and design.</p>
+                <div class="section-eyebrow text-accent">{{ $homeCopy['spotlight_eyebrow'] }}</div>
+                <h2 class="fw-bold">{{ $homeCopy['spotlight_title'] }}</h2>
+                <p class="text-white-70 mb-0">{{ $homeCopy['spotlight_description'] }}</p>
             </div>
             <a href="{{ route('mobiles') }}" class="btn btn-light-outline rounded-pill">Explore all <i class="bi bi-arrow-right"></i></a>
         </div>
@@ -407,9 +410,9 @@
 <section class="container-page py-12">
     <div class="section-head">
         <div>
-            <div class="section-eyebrow">Loved by shoppers</div>
-            <h2 class="fw-bold">What people say</h2>
-            <p class="text-muted mb-0">Testimonials managed in site settings.</p>
+            <div class="section-eyebrow">{{ $homeCopy['testimonials_eyebrow'] }}</div>
+            <h2 class="fw-bold">{{ $homeCopy['testimonials_title'] }}</h2>
+            <p class="text-muted mb-0">{{ $homeCopy['testimonials_description'] }}</p>
         </div>
     </div>
     <div class="row g-4">
@@ -436,8 +439,8 @@
 <section class="container-page py-12">
     <div class="section-head">
         <div>
-            <div class="section-eyebrow">Coming soon</div>
-            <h2 class="fw-bold">Upcoming mobiles</h2>
+            <div class="section-eyebrow">{{ $homeCopy['upcoming_eyebrow'] }}</div>
+            <h2 class="fw-bold">{{ $homeCopy['upcoming_title'] }}</h2>
             <p class="text-muted mb-0">Devices launching in the next season.</p>
         </div>
         <a href="{{ route('upcoming') }}" class="btn btn-ghost rounded-pill">All upcoming <i class="bi bi-arrow-right"></i></a>
@@ -486,8 +489,8 @@
 <section class="container-page py-12">
     <div class="section-head">
         <div>
-            <div class="section-eyebrow">From the blog</div>
-            <h2 class="fw-bold">Latest guides & reviews</h2>
+            <div class="section-eyebrow">{{ $homeCopy['guides_eyebrow'] }}</div>
+            <h2 class="fw-bold">{{ $homeCopy['guides_title'] }}</h2>
         </div>
         <a href="{{ route('reviews') }}" class="btn btn-ghost rounded-pill">All articles <i class="bi bi-arrow-right"></i></a>
     </div>
@@ -513,7 +516,7 @@
         <div class="row align-items-center g-5 position-relative">
             <div class="col-md-8">
                 <div class="mini-kicker text-accent"><i class="bi bi-trophy"></i> Buying guide</div>
-                <h2 class="fw-bold mt-3">Not sure which phone to buy?</h2>
+                <h2 class="fw-bold mt-3">{{ $homeCopy['cta_title'] }}</h2>
                 <p class="text-white-70 mt-3 mb-4">{{ ($siteSettings['enable_ai'] ?? true) ? "Answer a few quick questions and let {$siteSettings['site_name']}'s AI match you to the perfect device based on your budget, use case, and preferences." : 'Compare detailed specifications and find the device that fits your needs.' }}</p>
                 <div class="d-flex flex-wrap gap-3">
                     @if($siteSettings['enable_ai'] ?? true)<a href="{{ route('ai') }}" class="btn btn-accent btn-lg rounded-pill"><i class="bi bi-lightning-charge"></i> Get AI recommendation</a>@endif

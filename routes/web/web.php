@@ -1,6 +1,5 @@
 <?php
 
-use App\Support\MockData;
 use App\Http\Controllers\Admin\BrandController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\MobileController;
@@ -10,7 +9,9 @@ use App\Http\Controllers\Admin\SpecificationController;
 use App\Http\Controllers\Admin\AiPromptController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\SiteSettingController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\AiPromptController as PublicAiPromptController;
 use App\Http\Controllers\MobileController as PublicMobileController;
 use App\Repositories\BrandRepository;
@@ -28,8 +29,10 @@ View::composer('partials.header', function ($view) {
 });
 
 Route::get('/', function () {
+    $settings = app(SiteSettingRepository::class)->publicValues();
     return view('pages.home', [
         'title' => 'Explora',
+        'metaDescription' => $settings['homepage_copy']['hero_description'],
         'brands' => app(BrandRepository::class)->activeNames()->all(),
         'categories' => app(CategoryRepository::class)->activeForPublic()->map(fn ($category) => ['icon' => $category->icon ?: 'bi-grid', 'label' => $category->name, 'tint' => 'category-violet', 'slug' => $category->slug])->all(),
         'phones' => app(\App\Repositories\MobileRepository::class)->catalog()->all(),
@@ -46,55 +49,91 @@ Route::post('/mobiles/{slug}/reviews', [PublicMobileController::class, 'storeCom
 
 
 Route::get('/brands', function () {
-    return view('pages.brands', ['title' => 'All Brands', 'brands' => app(BrandRepository::class)->activeForPublic()]);
+    return view('pages.brands', [
+        'title' => 'Mobile Brands',
+        'metaDescription' => 'Explore smartphone brands and browse their published mobile phones.',
+        'brands' => app(BrandRepository::class)->activeForPublic(),
+    ]);
 })->name('brands');
 
 Route::get('/brands/{slug}', function (string $slug) {
     $brand = app(BrandRepository::class)->findPublic($slug);
 
-    return view('pages.brand-detail', ['title' => $brand->name, 'brand' => $brand]);
+    return view('pages.brand-detail', [
+        'title' => $brand->name.' Phones',
+        'metaDescription' => $brand->description ?: "Browse published {$brand->name} phones, specifications, prices, and reviews.",
+        'metaImage' => $brand->image_url,
+        'brand' => $brand,
+    ]);
 })->name('brands.detail');
 
 Route::get('/upcoming', function () {
     abort_unless(app(SiteSettingRepository::class)->publicValues()['show_upcoming'], 404);
-    return view('pages.upcoming-react', ['title' => 'Upcoming Mobiles', 'mobiles' => app(\App\Repositories\MobileRepository::class)->catalog(['status' => ['Upcoming']])]);
+    return view('pages.upcoming-react', [
+        'title' => 'Upcoming Mobiles',
+        'metaDescription' => 'See upcoming smartphones, expected launch dates, prices, and specifications.',
+        'mobiles' => app(\App\Repositories\MobileRepository::class)->catalog(['status' => ['Upcoming']]),
+    ]);
 })->name('upcoming');
 
 Route::get('/compare', function () {
     return view('pages.compare', [
         'title' => 'Compare Phones',
+        'metaDescription' => 'Compare smartphone specifications, prices, ratings, and features side by side.',
+        'metaRobots' => 'noindex,follow',
         'catalog' => app(\App\Repositories\MobileRepository::class)->catalog(),
     ]);
 })->name('compare');
 
 Route::get('/reviews', function () {
-    return view('pages.reviews', ['title' => 'Reviews & Guides', 'blogs' => app(\App\Repositories\ArticleRepository::class)->latestPublished(30)]);
+    return view('pages.reviews', [
+        'title' => 'Reviews & Buying Guides',
+        'metaDescription' => 'Read smartphone reviews and practical buying guides to compare features and choose a phone.',
+        'blogs' => app(\App\Repositories\ArticleRepository::class)->latestPublished(30),
+    ]);
 })->name('reviews');
 
 Route::get('/reviews/{slug}', function (string $slug) {
     $article = app(\App\Repositories\ArticleRepository::class)->findPublished($slug);
-    return view('pages.review-detail', ['title' => $article->title, 'article' => $article]);
+    return view('pages.review-detail', [
+        'title' => $article->title,
+        'metaDescription' => $article->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($article->content), 155),
+        'metaImage' => $article->cover_image,
+        'ogType' => 'article',
+        'article' => $article,
+    ]);
 })->name('reviews.show');
 
 Route::get('/ai', function () {
     abort_unless(app(SiteSettingRepository::class)->publicValues()['enable_ai'], 404);
     return view('pages.ai', [
         'title' => 'AI Assistant',
+        'metaDescription' => 'Explore smartphone recommendations based on budget, features, and intended use.',
+        'metaRobots' => 'noindex,follow',
         'suggested' => app(\App\Repositories\AiPromptRepository::class)->activePrompts(),
     ]);
 })->name('ai');
 Route::post('/ai/prompts/{aiPrompt:slug}/use', [PublicAiPromptController::class, 'use'])->name('ai.prompts.use');
 Route::post('/ai/recommend', [PublicAiPromptController::class, 'recommend'])->name('ai.recommend');
 
-Route::get('/price/{range}', function (string $range) {
-    $labels = MockData::priceLabels();
+Route::get('/price/{range}', function (Request $request, string $range) {
+    $priceRanges = app(SiteSettingRepository::class)->publicValues()['price_ranges'];
+    $config = $priceRanges[$range] ?? null;
 
     return view('pages.price', [
-        'title' => $labels[$range] ?? 'Phones by Price',
-        'range' => $range,
+        'title' => $config['label'] ?? 'Phones by Price',
+        'metaDescription' => $config['description'] ?? 'Browse published smartphones by price range.',
+        'canonicalUrl' => route('price', $range),
+        'metaRobots' => $request->query->count() ? 'noindex,follow' : 'index,follow',
+        'config' => $config,
         'catalog' => app(\App\Repositories\MobileRepository::class)->catalog(),
     ]);
 })->name('price');
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/robots.txt', function () {
+    return response("User-agent: *\nAllow: /\nSitemap: ".route('sitemap')."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+})->name('robots');
 
 Route::get('/login', [AuthController::class, 'create'])->name('login');
 Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
@@ -102,9 +141,7 @@ Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->
 
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::middleware('role:Admin')->group(function () {
-        Route::get('/', function () {
-            return view('admin.admin', ['title' => 'Admin Dashboard']);
-        })->name('admin');
+        Route::get('/', [DashboardController::class, 'index'])->name('admin');
 
         Route::get('/mobiles', [MobileController::class, 'index'])->name('admin.mobiles');
         Route::get('/mobiles/create', [MobileController::class, 'create'])->name('admin.mobiles.create');

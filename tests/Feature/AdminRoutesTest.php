@@ -6,7 +6,7 @@ use App\Models\User;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    $this->seed();
+    $this->seed(\Database\Seeders\DemoContentSeeder::class);
     $this->actingAs(User::factory()->create(['role' => 'Admin', 'status' => 'Active']));
 });
 
@@ -31,3 +31,13 @@ test('admin pages render successfully', function (string $path) {
     '/admin/comments',
     '/admin/settings',
 ]);
+
+test('admin dashboard shows live catalog summaries and recent records', function () {
+    $this->get(route('admin'))
+        ->assertOk()
+        ->assertSee('Published phones')
+        ->assertSee('iPhone 15 Pro Max')
+        ->assertSee('Phones by brand')
+        ->assertDontSee('3,412')
+        ->assertDontSee('Camera and battery are amazing at this price point');
+});

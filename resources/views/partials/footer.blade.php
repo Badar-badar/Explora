@@ -1,10 +1,6 @@
 @php
-    $socialLinks = [
-        ['label' => 'X', 'icon' => 'bi-twitter-x', 'href' => '#'],
-        ['label' => 'Instagram', 'icon' => 'bi-instagram', 'href' => '#'],
-        ['label' => 'GitHub', 'icon' => 'bi-github', 'href' => '#'],
-        ['label' => 'Email', 'icon' => 'bi-envelope', 'href' => 'mailto:' . ($siteSettings['contact_email'] ?? 'hello@explora.test')],
-    ];
+    $socialLinks = collect($siteSettings['social_links'] ?? [])->map(fn ($link) => $link + ['href' => $link['url']])->all();
+    $socialLinks[] = ['label' => 'Email', 'icon' => 'bi-envelope', 'href' => 'mailto:' . ($siteSettings['contact_email'] ?? 'hello@explora.test')];
 
     $footerSections = [
         'Explore' => [
@@ -12,13 +8,9 @@
             ['label' => 'Brands', 'href' => route('brands')],
             ['label' => 'Compare', 'href' => route('compare')],
         ],
-        'By Price' => [
-            ['label' => 'Under 30,000', 'href' => route('price', 'under-30000')],
-            ['label' => 'Under 50,000', 'href' => route('price', 'under-50000')],
-            ['label' => 'Under 100,000', 'href' => route('price', 'under-100000')],
-            ['label' => 'Premium', 'href' => route('price', 'premium')],
-            ['label' => 'Best Value', 'href' => route('price', 'best-value')],
-        ],
+        'By Price' => collect($siteSettings['price_ranges'] ?? [])->map(fn ($range, $key) => [
+            'label' => $range['label'], 'href' => route('price', $key),
+        ])->values()->all(),
         'Company' => [
             ['label' => 'Reviews & Guides', 'href' => route('reviews')],
             ['label' => 'Admin', 'href' => route('admin')],
@@ -52,7 +44,7 @@
                 </p>
                 <div class="mt-4 d-flex gap-2">
                     @foreach ($socialLinks as $link)
-                        <a href="{{ $link['href'] }}" class="social-link" aria-label="{{ $link['label'] }}">
+                        <a href="{{ $link['href'] }}" class="social-link" aria-label="{{ $link['label'] }}" @if(!str_starts_with($link['href'], 'mailto:')) target="_blank" rel="noopener noreferrer" @endif>
                             <i class="bi {{ $link['icon'] }}"></i>
                         </a>
                     @endforeach

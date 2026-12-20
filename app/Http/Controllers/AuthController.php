@@ -14,7 +14,11 @@ class AuthController extends Controller
     public function create(): View|RedirectResponse
     {
         if (Auth::check()) return redirect()->route(Auth::user()->role === 'Editor' ? 'admin.blogs' : 'admin');
-        return view('auth.login', ['title' => 'Admin Login']);
+        return view('auth.login', [
+            'title' => 'Admin Login',
+            'metaDescription' => 'Sign in to the Explora administration area.',
+            'metaRobots' => 'noindex,nofollow',
+        ]);
     }
 
     public function store(LoginRequest $request): RedirectResponse

@@ -31,7 +31,11 @@ class MobileController extends Controller
         $items = new LengthAwarePaginator($all->forPage($page, $perPage)->values(), $all->count(), $perPage, $page, ['path' => $request->url(), 'query' => $request->query()]);
 
         return view('pages.mobiles', [
-            'title' => 'All Mobiles', 'phones' => $items, 'allPhones' => $all,
+            'title' => 'All Mobiles',
+            'metaDescription' => 'Browse smartphone specifications, prices, ratings, and features. Filter published phones by brand, budget, memory, and more.',
+            'canonicalUrl' => route('mobiles'),
+            'metaRobots' => $request->query->count() ? 'noindex,follow' : 'index,follow',
+            'phones' => $items, 'allPhones' => $all,
             'brands' => $this->brands->activeNames(), 'categories' => $this->categories->activeForPublic(),
             'filters' => array_merge(['search' => '', 'brand' => [], 'ram' => [], 'storage' => [], 'network' => [], 'status' => [], 'category' => [], 'refresh' => [], 'rating' => [], 'price' => 500000, 'sort' => 'latest'], $filters),
         ]);
@@ -43,7 +47,14 @@ class MobileController extends Controller
         abort_unless($phone, 404);
         $similar = $this->mobiles->catalog(['brand' => [$phone['brand']], 'sort' => 'latest'])->where('slug', '!=', $slug)->take(4)->all();
 
-        return view('pages.mobile-detail', ['title' => $phone['brand'] . ' ' . $phone['model'], 'phone' => $phone, 'similar' => $similar]);
+        $description = $phone['description'] ?: ($phone['aiSummary'] ?: sprintf('%s %s specifications, price, features, and user reviews.', $phone['brand'], $phone['model']));
+        return view('pages.mobile-detail', [
+            'title' => $phone['brand'] . ' ' . $phone['model'],
+            'metaDescription' => \Illuminate\Support\Str::limit(strip_tags($description), 155),
+            'metaImage' => $phone['image'],
+            'canonicalUrl' => route('mobiles.show', $slug),
+            'phone' => $phone, 'similar' => $similar,
+        ]);
     }
 
     public function storeComment(StoreCommentRequest $request, string $slug): \Illuminate\Http\RedirectResponse

@@ -5,7 +5,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 test('the application returns a successful response', function () {
-    $this->seed();
+    $this->seed(\Database\Seeders\DemoContentSeeder::class);
     $response = $this->get('/');
 
     $response->assertStatus(200);

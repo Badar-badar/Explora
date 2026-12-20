@@ -168,3 +168,53 @@
 - Replaced fixed homepage AI prompt chips with active database prompts, and replaced unsupported shopper/rating claims with counts and averages from approved reviews.
 - Updated homepage phone links to open their matching detail pages and removed the outdated “static” catalog label.
 - Added tests for settings persistence/rendering and for empty catalog pages not showing old mock phones/categories. Full suite passed: 52 tests, 247 assertions. PHP syntax and Blade view compilation checks passed.
+
+### 2026-12-19 — Dynamic price pages and upcoming device templates
+
+- Removed the unused legacy upcoming page with its hardcoded phone list and removed hardcoded fallback devices from the active upcoming template.
+- Added saved price-range settings for page titles, descriptions, and inclusive minimum/exclusive maximum bounds. Added Admin editing and validation, and connected price pages, footer price links, and the homepage budget section to the saved configuration.
+- Removed obsolete mock price labels and added coverage for edited price pages and invalid range boundaries.
+- Full test suite passed: 53 tests, 254 assertions. PHP syntax, price route registration, and Blade view compilation checks passed.
+
+### 2026-12-19 — Editable homepage copy and footer social links
+
+- Added saved settings for homepage headings, descriptions, statistic labels, and feature-card copy; connected the homepage sections to those values.
+- Replaced placeholder X, Instagram, and GitHub footer links with Admin-managed social profiles and retained the contact email link. Added URL and icon validation plus Admin controls for up to six profiles.
+- Added coverage confirming custom homepage copy and social URLs render, while retaining existing price-range, testimonial, and popular-search settings behavior.
+- Full suite passed: 53 tests, 257 assertions. PHP syntax and Blade view compilation checks passed.
+
+### 2026-12-20 — Public and Admin dynamic flow audit
+
+- Audited the registered public and Admin routes, their views, controllers, and repositories; ran the full feature suite.
+- Found that the Admin dashboard still generated fake catalog, brand, review, and KPI data in its Blade template. Added AdminDashboardRepository and DashboardController and replaced the mock dashboard with live phone/brand counts and recent phone, review, and guide records.
+- Added a regression test confirming the dashboard shows database catalog data and omits the former mock review and KPI values.
+- Full suite passed: 54 tests, 263 assertions. Dashboard PHP syntax and Blade view compilation passed. Scans found no remaining mock references, placeholder `#` links, inline alerts, or hardcoded phone-list fallbacks in routed public/Admin views.
+
+### 2026-12-20 — SEO implementation audit
+
+- Reviewed the shared public layout, public route titles, phone/article page content, robots.txt, and public assets for SEO metadata, canonical URLs, structured data, and sitemap support.
+- Confirmed server-rendered content, readable slug routes, and page-specific title values exist. Identified missing meta descriptions, canonical/Open Graph metadata, structured data, and XML sitemap; robots.txt currently permits crawling and has no sitemap reference.
+- This was a read-only audit; no application files or SEO behavior were changed and no tests were run.
+
+### 2026-12-20 — Public SEO foundations
+
+- Added page-specific descriptions, canonical links, robots directives, Open Graph and Twitter metadata to the shared public layout. Homepage, catalog, brand, price, upcoming, phone detail, guide listing/detail, AI, compare, and login pages now pass relevant metadata.
+- Added a database-backed XML sitemap for published phones and guides, active brands, and configured public landing pages. Added a dynamic robots.txt sitemap reference and removed the static file that shadowed the route.
+- Added Product JSON-LD on phone details, with aggregate ratings derived only from displayed approved reviews, and BlogPosting JSON-LD on published guides.
+- Marked comparison, AI, login, and query-filtered catalog/price variants noindex; canonicalized catalog and price filter variants to their base routes.
+- Added feature coverage for metadata, structured data, robots directives, sitemap membership, and exclusion of unpublished/private content.
+- Full suite passed: 56 tests, 289 assertions. PHP syntax, route registration, and Blade view caching checks passed; tracked compiled Blade artifacts were restored after the cache check.
+
+### 2026-12-20 — Deployment safety defaults
+
+- Removed the predictable `test@example.com` / `password` account from DatabaseSeeder and removed its dependency as the author of seeded guides. Admin accounts remain created explicitly with `php artisan admin:create`.
+- Updated `.env.example` with production-safe environment/debug defaults and placeholders for the production URL, database credentials, public upload disk, and SMTP credentials. Left the local `.env` untouched.
+- Added feature coverage that the database seeder creates guide content without creating the predictable account.
+- Full suite passed: 57 tests, 291 assertions. Production domain, credentials, mail service, TLS, storage persistence, and hosting configuration remain deployment-specific and are not verified here.
+
+### 2026-12-20 — Keep demo content out of production seeding
+
+- Replaced the default DatabaseSeeder sample inserts with an intentionally empty production-safe seeder. Existing database rows are not deleted by this code change.
+- Moved sample catalog/content setup to DemoContentSeeder, which refuses to run in production; AiPromptSeeder also refuses direct production execution.
+- Updated feature tests to seed demo fixtures explicitly and verified the default seeder creates no brands, phones, or sample guides.
+- Full suite passed: 57 tests, 293 assertions. PHP syntax checks passed for the seeders. Test run used a temporary process-only APP_KEY because the local `.env` has no configured key; no environment file was changed.

@@ -108,3 +108,54 @@ test('homepage does not fall back to mock phones or categories when the catalog 
         ->assertSee('Add a phone to the catalog to feature it here.')
         ->assertDontSee('iPhone 15 Pro Max')->assertDontSee('Galaxy S24 Ultra')->assertDontSee('Gaming');
 });
+
+test('public pages expose canonical metadata and filter variants are noindexed', function () {
+    $mobile = makeDynamicMobile(['description' => 'A dynamically described test handset.']);
+    $this->get(route('mobiles.show', $mobile->slug))->assertOk()
+        ->assertSee('<meta name="description" content="A dynamically described test handset."', false)
+        ->assertSee('<link rel="canonical" href="'.route('mobiles.show', $mobile->slug).'">', false)
+        ->assertSee('application/ld+json', false)
+        ->assertSee('"@type":"Product"', false);
+
+    $this->get(route('mobiles', ['brand' => ['Test Brand']]))->assertOk()
+        ->assertSee('<meta name="robots" content="noindex,follow">', false)
+        ->assertSee('<link rel="canonical" href="'.route('mobiles').'">', false);
+    $this->get(route('compare'))->assertSee('<meta name="robots" content="noindex,follow">', false);
+    $this->get(route('ai'))->assertSee('<meta name="robots" content="noindex,follow">', false);
+    auth()->logout();
+    $this->get(route('login'))->assertSee('<meta name="robots" content="noindex,nofollow">', false);
+});
+
+test('article structured data and sitemap include only public content', function () {
+    $mobile = makeDynamicMobile();
+    $article = Article::create([
+        'title' => 'Published SEO Guide', 'slug' => 'published-seo-guide', 'category' => 'Buying',
+        'excerpt' => 'A concise guide description.', 'content' => 'Article body.', 'status' => 'Active', 'published_at' => now(),
+    ]);
+    $hiddenMobile = makeDynamicMobile(['model' => 'Hidden Phone', 'slug' => 'hidden-phone', 'is_published' => false]);
+    Article::create(['title' => 'Unpublished Guide', 'slug' => 'unpublished-guide', 'category' => 'Buying', 'status' => 'Draft']);
+
+    $this->get(route('reviews.show', $article->slug))->assertOk()
+        ->assertSee('<meta property="og:type" content="article">', false)
+        ->assertSee('"@type":"BlogPosting"', false)
+        ->assertSee('A concise guide description.');
+
+    $this->get(route('sitemap'))->assertOk()
+        ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+        ->assertSee(route('mobiles.show', $mobile->slug), false)
+        ->assertSee(route('reviews.show', $article->slug), false)
+        ->assertDontSee(route('mobiles.show', $hiddenMobile->slug), false)
+        ->assertDontSee(route('reviews.show', 'unpublished-guide'), false)
+        ->assertDontSee(route('login'), false)
+        ->assertDontSee(route('admin'), false);
+    $this->get(route('robots'))->assertOk()->assertSee(route('sitemap'));
+});
+
+test('database seeder does not create a predictable account or require an editor account', function () {
+    $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+    expect(User::where('email', 'test@example.com')->exists())->toBeFalse()
+        ->and(Article::where('slug', 'best-gaming-phones-2025')->exists())->toBeFalse()
+        ->and(Mobile::count())->toBe(0)
+        ->and(Brand::count())->toBe(0);
+});

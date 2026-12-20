@@ -66,17 +66,6 @@ class MockData
         }, $phones, array_keys($phones));
     }
 
-    public static function priceLabels(): array
-    {
-        return [
-            'under-30000' => 'Mobiles Under 30,000',
-            'under-50000' => 'Mobiles Under 50,000',
-            'under-100000' => 'Mobiles Under 100,000',
-            'premium' => 'Premium Mobiles',
-            'best-value' => 'Best Value Mobiles',
-        ];
-    }
-
     public static function brandNames(): array
     {
         return [

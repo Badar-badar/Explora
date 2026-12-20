@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    $this->seed();
+    $this->seed(\Database\Seeders\DemoContentSeeder::class);
     $this->actingAs(User::factory()->create(['role' => 'Admin', 'status' => 'Active']));
 
     $apple = Mobile::where('slug', 'apple-iphone-15-pro-max')->firstOrFail();

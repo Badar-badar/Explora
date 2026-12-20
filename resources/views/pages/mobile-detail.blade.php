@@ -1,6 +1,21 @@
 @extends('layouts.app')
 
 @php
+    $productSchema = [
+        '@context' => 'https://schema.org', '@type' => 'Product',
+        'name' => $phone['brand'] . ' ' . $phone['model'],
+        'image' => $phone['gallery'], 'description' => $metaDescription,
+        'brand' => ['@type' => 'Brand', 'name' => $phone['brand']],
+        'model' => $phone['model'], 'url' => route('mobiles.show', $phone['slug']),
+    ];
+    if (count($phone['reviews'])) {
+        $productSchema['aggregateRating'] = [
+            '@type' => 'AggregateRating',
+            'ratingValue' => round(collect($phone['reviews'])->avg('rating'), 1),
+            'reviewCount' => count($phone['reviews']), 'bestRating' => 5, 'worstRating' => 1,
+        ];
+    }
+    $structuredData = $productSchema;
     $rupees = fn ($amount) => 'PKR ' . number_format($amount);
     $keySpecs = [
         ['bi-cpu', 'Processor', $phone['processor']],

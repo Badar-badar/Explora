@@ -1,38 +1,9 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @php
-    $ranges = [
-        'under-30000' => [
-            'label' => 'Mobiles Under 30,000',
-            'desc' => 'Great picks for tight budgets.',
-            'filter' => fn ($price) => $price < 30000,
-        ],
-        'under-50000' => [
-            'label' => 'Mobiles Under 50,000',
-            'desc' => 'Solid mid-range devices.',
-            'filter' => fn ($price) => $price < 50000,
-        ],
-        'under-100000' => [
-            'label' => 'Mobiles Under 100,000',
-            'desc' => 'Premium features without top-tier pricing.',
-            'filter' => fn ($price) => $price < 100000,
-        ],
-        'premium' => [
-            'label' => 'Premium Mobiles',
-            'desc' => 'Flagship experience, no compromises.',
-            'filter' => fn ($price) => $price >= 100000,
-        ],
-        'best-value' => [
-            'label' => 'Best Value Mobiles',
-            'desc' => 'Balanced performance and price.',
-            'filter' => fn ($price) => $price >= 30000 && $price < 80000,
-        ],
-    ];
-
-    $config = $ranges[$range] ?? null;
     $mobiles = collect($catalog ?? []);
     $list = $config
-        ? $mobiles->filter(fn ($mobile) => $config['filter']($mobile['price']))->values()
+        ? $mobiles->filter(fn ($mobile) => ($config['min'] === null || $mobile['price'] >= $config['min']) && ($config['max'] === null || $mobile['price'] < $config['max']))->values()
         : collect();
     $formatPrice = fn ($amount, $currency = 'PKR') => $currency . ' ' . number_format($amount);
 @endphp
@@ -96,7 +67,7 @@
         <div class="d-flex flex-column flex-md-row align-items-start align-items-md-end justify-content-between gap-3">
             <div>
                 <h1 class="text-2xl fw-semibold mb-1">{{ $config['label'] }}</h1>
-                <p class="text-sm text-muted mb-0">{{ $config['desc'] }} &middot; {{ $list->count() }} devices</p>
+                <p class="text-sm text-muted mb-0">{{ $config['description'] }} &middot; {{ $list->count() }} devices</p>
             </div>
             <a href="{{ route('mobiles') }}" class="btn btn-explora-outline rounded-pill">
                 <i class="bi bi-phone"></i>
@@ -165,3 +136,4 @@
     </section>
 @endif
 @endsection
+
