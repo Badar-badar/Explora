@@ -244,3 +244,28 @@
 - Stored new covers on the public disk and added a cover-image URL accessor used across Admin and public blog pages, social metadata, and structured data. Existing remote cover URLs continue to render.
 - Replacements delete the old local cover after saving; deleting an article removes its local cover file. Added feature coverage for upload, retention, replacement, and deletion.
 - Full suite passed: 58 tests, 315 assertions. PHP lint and Blade view caching passed; tracked compiled Blade artifacts were restored after caching. No migration was needed.
+
+### 2026-12-20 — Remove upcoming notification control
+
+- Removed the nonfunctional “Notify me” button and its toast from the upcoming mobiles page, along with the JavaScript handler that displayed the pretend notification.
+- Dynamic upcoming mobile cards remain unchanged.
+- Dynamic catalog feature tests passed: 10 tests, 82 assertions. Vite production asset build passed after rerunning outside the sandbox.
+
+### 2026-12-20 — Responsive layout audit
+
+- Reviewed public and Admin layouts, phone/catalog/brand/review/price/upcoming/AI/compare pages, mobile form layouts, and Admin tables for narrow-screen breakpoints and overflow handling.
+- Fixed public header responsiveness by switching to the drawer navigation below the extra-large breakpoint, hiding crowded header actions there, and allowing the search field to use available phone-width space.
+- Hid the nonfunctional Admin search field on small screens and truncated long page titles in the Admin top bar. Confirmed Admin list tables use horizontal scrolling and comparison/spec tabs retain horizontal scroll behavior.
+- Full suite passed: 58 tests, 315 assertions. Vite production asset build passed after rerunning outside the sandbox. Browser/device screenshot testing was unavailable, so visual verification is limited to source/layout inspection and build/tests.
+
+### 2026-12-20 — Catalog toolbar mobile layout correction
+
+- Followed up on the user-provided mobile screenshot: the catalog toolbar breakpoint left the title and controls side-by-side on tablet widths.
+- Stacked the catalog title/count above controls through 991 px; placed Filters and the grid/list switch on one row and the sort select on a full-width row beneath.
+- Dynamic catalog feature tests passed: 10 tests, 82 assertions. Vite production asset build passed after rerunning outside the sandbox.
+
+### 2026-12-20 — Footer and mobile detail responsive refinements
+
+- Reduced footer vertical padding on phones, allowed social links to wrap, and stacked footer legal/price notes for narrow widths.
+- Improved mobile detail responsiveness with wrapped breadcrumbs and price rows, a shorter contain-fit product image, and horizontally scrollable specification tables.
+- Full suite passed: 58 tests, 315 assertions. Vite production asset build passed after rerunning outside the sandbox.

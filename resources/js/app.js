@@ -199,23 +199,6 @@ document.querySelectorAll('[data-compare-toggle]').forEach((field) => {
 
 renderCompareState();
 
-document.querySelectorAll('[data-notify-phone]').forEach((button) => {
-    button.addEventListener('click', () => {
-        const toastElement = document.getElementById('notifyToast');
-        const message = document.querySelector('[data-notify-toast-message]');
-
-        if (!toastElement || !window.bootstrap?.Toast) {
-            return;
-        }
-
-        if (message) {
-            message.textContent = `We'll notify you when ${button.dataset.notifyPhone} launches`;
-        }
-
-        window.bootstrap.Toast.getOrCreateInstance(toastElement).show();
-    });
-});
-
 document.querySelectorAll('[data-header-search]').forEach((search) => {
     const input = search.querySelector('[data-header-search-input]');
     const results = search.querySelector('[data-header-search-results]');

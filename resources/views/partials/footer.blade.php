@@ -42,7 +42,7 @@
                 <p class="mt-4 text-sm text-muted max-w-sm">
                     {{ $siteSettings['site_name'] ?? 'Explora' }} is your guide to modern smartphones - deep specs, real comparisons, and recommendations that actually fit you.
                 </p>
-                <div class="mt-4 d-flex gap-2">
+                <div class="footer-social-links mt-4 d-flex gap-2">
                     @foreach ($socialLinks as $link)
                         <a href="{{ $link['href'] }}" class="social-link" aria-label="{{ $link['label'] }}" @if(!str_starts_with($link['href'], 'mailto:')) target="_blank" rel="noopener noreferrer" @endif>
                             <i class="bi {{ $link['icon'] }}"></i>

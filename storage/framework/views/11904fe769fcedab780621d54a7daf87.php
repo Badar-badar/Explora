@@ -89,10 +89,10 @@
                 <i data-lucide="menu" class="h-5 w-5"></i>
             </button>
 
-            <div class="flex-1 text-sm font-semibold text-zinc-700"><?php echo e($title ?? $siteSettings['site_name'] . ' Admin'); ?></div>
+            <div class="min-w-0 flex-1 truncate whitespace-nowrap text-sm font-semibold text-zinc-700"><?php echo e($title ?? $siteSettings['site_name'] . ' Admin'); ?></div>
 
             <!-- Search Bar -->
-            <div class="relative flex-1 max-w-md">
+            <div class="relative hidden sm:block flex-1 max-w-md">
                 <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400"></i>
                 <input type="text" placeholder="Search mobiles, brands, users…" class="flex h-10 w-full rounded-md border-0 bg-zinc-100/80 pl-9 pr-12 text-sm transition-all focus:outline-none focus:bg-white focus:ring-1 focus:ring-zinc-200">
                 <kbd class="hidden md:inline-flex absolute right-2.5 top-1/2 -translate-y-1/2 items-center gap-1 rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-mono text-zinc-400 shadow-sm">⌘K</kbd>
@@ -117,21 +117,13 @@
                     <ul class="dropdown-menu dropdown-menu-end shadow-lg border border-zinc-100 rounded-xl p-1.5 w-56 mt-2">
                         <li><span class="dropdown-header text-zinc-500 font-semibold text-xs px-2 py-1.5">My Account</span></li>
                         <li><hr class="dropdown-divider my-1 border-zinc-100"></li>
-                        <li>
-                            <a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 border-0 text-decoration-none" href="<?php echo e(route('admin.users')); ?>">
-                                <i data-lucide="user" class="h-4 w-4 text-zinc-400"></i> Users
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 border-0 text-decoration-none" href="<?php echo e(route('admin.settings')); ?>">
-                                <i data-lucide="settings" class="h-4 w-4 text-zinc-400"></i> Settings
-                            </a>
-                        </li>
+                        <?php if($adminUser?->role === 'Admin'): ?>
+                            <li><a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 border-0 text-decoration-none" href="<?php echo e(route('admin.users')); ?>"><i data-lucide="user" class="h-4 w-4 text-zinc-400"></i> Users</a></li>
+                            <li><a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 border-0 text-decoration-none" href="<?php echo e(route('admin.settings')); ?>"><i data-lucide="settings" class="h-4 w-4 text-zinc-400"></i> Settings</a></li>
+                        <?php endif; ?>
                         <li><hr class="dropdown-divider my-1 border-zinc-100"></li>
                         <li>
-                            <a class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 border-0 text-decoration-none" href="<?php echo e(route('home')); ?>">
-                                <i data-lucide="external-link" class="h-4 w-4 text-red-400"></i> View public site
-                            </a>
+                            <form method="POST" action="<?php echo e(route('logout')); ?>"><?php echo csrf_field(); ?><button class="dropdown-item flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 border-0 text-decoration-none"><i data-lucide="log-out" class="h-4 w-4 text-red-400"></i> Sign out</button></form>
                         </li>
                     </ul>
                 </div>

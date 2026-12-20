@@ -89,10 +89,10 @@
                 <i data-lucide="menu" class="h-5 w-5"></i>
             </button>
 
-            <div class="flex-1 text-sm font-semibold text-zinc-700">{{ $title ?? $siteSettings['site_name'] . ' Admin' }}</div>
+            <div class="min-w-0 flex-1 truncate whitespace-nowrap text-sm font-semibold text-zinc-700">{{ $title ?? $siteSettings['site_name'] . ' Admin' }}</div>
 
             <!-- Search Bar -->
-            <div class="relative flex-1 max-w-md">
+            <div class="relative hidden sm:block flex-1 max-w-md">
                 <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400"></i>
                 <input type="text" placeholder="Search mobiles, brands, users…" class="flex h-10 w-full rounded-md border-0 bg-zinc-100/80 pl-9 pr-12 text-sm transition-all focus:outline-none focus:bg-white focus:ring-1 focus:ring-zinc-200">
                 <kbd class="hidden md:inline-flex absolute right-2.5 top-1/2 -translate-y-1/2 items-center gap-1 rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-mono text-zinc-400 shadow-sm">⌘K</kbd>

@@ -20,7 +20,7 @@
             </span>
         </a>
 
-        <nav class="d-none d-md-flex align-items-center header-nav">
+        <nav class="d-none d-xxl-flex align-items-center header-nav">
             @foreach ($nav as $item)
                 @if($item['route'] === 'brands')
                     <div class="dropdown">
@@ -54,17 +54,17 @@
             </div>
         </div>
 
-        <a href="{{ route('compare') }}" class="btn btn-explora-outline header-action d-none d-sm-inline-flex rounded-pill align-items-center gap-2" data-compare-link>
+        <a href="{{ route('compare') }}" class="btn btn-explora-outline header-action d-none d-xxl-inline-flex rounded-pill align-items-center gap-2" data-compare-link>
             <i class="bi bi-sliders2-vertical"></i>
             <span>Compare</span>
             <span class="badge compare-badge" data-compare-count>0</span>
         </a>
-        @if($siteSettings['enable_ai'] ?? true)<a href="{{ route('ai') }}" class="btn btn-explora header-action d-none d-sm-inline-flex rounded-pill align-items-center gap-2" data-ask-ai-link>
+        @if($siteSettings['enable_ai'] ?? true)<a href="{{ route('ai') }}" class="btn btn-explora header-action d-none d-xxl-inline-flex rounded-pill align-items-center gap-2" data-ask-ai-link>
             <i class="bi bi-stars"></i>
             <span>Ask AI</span>
         </a>@endif
 
-        <button class="btn btn-ghost d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-label="Open menu">
+        <button class="btn btn-ghost d-xxl-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-label="Open menu">
             <i class="bi bi-list fs-4"></i>
         </button>
     </div>
