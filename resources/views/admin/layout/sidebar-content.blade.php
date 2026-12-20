@@ -10,9 +10,7 @@
 
     <!-- Brand Header -->
     <div class="relative flex h-16 items-center gap-2.5 px-5 border-b border-white/10">
-        <div class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[var(--admin-sidebar-active)] to-[oklch(0.62_0.22_35)] text-black shadow-[0_8px_24px_-8px_oklch(0.8_0.16_75/0.7)]">
-            <i data-lucide="compass" class="h-5 w-5" stroke-width="2.4"></i>
-        </div>
+        <img src="{{ asset('images/explora-mark.svg') }}" alt="" class="h-9 w-9 shrink-0">
         <div class="min-w-0">
             <div class="text-sm font-bold text-white leading-tight">{{ $siteSettings['site_name'] ?? 'Explora' }}</div>
             <div class="text-[10px] uppercase tracking-[0.18em] text-white/50">Admin Console</div>

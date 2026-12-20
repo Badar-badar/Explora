@@ -17,6 +17,7 @@ class UpdateMobileRequest extends StoreMobileRequest
     public function rules(): array
     {
         $rules = parent::rules();
+        $rules['image_upload'] = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
         $mobile = $this->route('mobile');
         $rules['slug'] = ['required', 'alpha_dash', 'max:180', Rule::unique('mobiles', 'slug')->ignore($mobile)];
         return $rules;

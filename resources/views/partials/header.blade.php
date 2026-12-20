@@ -13,9 +13,7 @@
 <header class="site-header sticky-top">
     <div class="header-shell d-flex align-items-center gap-4">
         <a href="{{ route('home') }}" class="brand-link d-flex align-items-center gap-3 shrink-0">
-            <span class="brand-mark">
-                <i class="bi bi-compass"></i>
-            </span>
+            <span class="brand-mark"><img src="{{ asset('images/explora-mark.svg') }}" alt=""></span>
             <span class="d-none d-sm-flex flex-column lh-1">
                 <span class="font-display fw-bold brand-title tracking-tight">{{ $siteSettings['site_name'] ?? 'Explora' }}</span>
                 <span class="brand-kicker">mobile intelligence</span>
@@ -75,7 +73,7 @@
 <div class="offcanvas offcanvas-end mobile-sheet" tabindex="-1" id="mobileMenu">
     <div class="offcanvas-header">
         <div class="d-flex align-items-center gap-2">
-            <span class="brand-mark"><i class="bi bi-compass"></i></span>
+            <span class="brand-mark"><img src="{{ asset('images/explora-mark.svg') }}" alt=""></span>
             <span class="fw-bold">{{ $siteSettings['site_name'] ?? 'Explora' }}</span>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>

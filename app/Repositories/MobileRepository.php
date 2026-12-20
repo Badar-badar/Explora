@@ -3,7 +3,9 @@
 namespace App\Repositories;
 
 use App\Models\Mobile;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class MobileRepository
 {
@@ -44,28 +46,58 @@ class MobileRepository
     public function save(array $data, ?Mobile $mobile = null): Mobile
     {
         $categoryIds = $data['category_ids'] ?? [];
-        $galleryUrls = preg_split('/[\r\n,]+/', $data['gallery_urls'] ?? '', -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $mainImage = $data['image_upload'] ?? null;
+        $galleryUploads = $data['gallery_uploads'] ?? [];
         $specificationValues = $data['specifications'] ?? [];
         $data['colors'] = isset($data['colors']) ? array_values(array_filter(array_map('trim', explode(',', $data['colors'])))) : [];
         foreach (['pros', 'cons'] as $list) $data[$list] = isset($data[$list]) ? array_values(array_filter(array_map('trim', preg_split('/[\r\n]+/', $data[$list])))) : [];
-        unset($data['category_ids'], $data['gallery_urls'], $data['specifications']);
-        return DB::transaction(function () use ($data, $categoryIds, $galleryUrls, $specificationValues, $mobile) {
-            $mobile ??= new Mobile();
-            $mobile->fill($data);
-            if ($galleryUrls !== []) $mobile->image = array_shift($galleryUrls);
-            $mobile->save();
-            $mobile->tags()->sync($categoryIds);
-            $mobile->images()->delete();
-            $images = array_values(array_unique(array_filter(array_merge([$mobile->image], $galleryUrls))));
-            foreach ($images as $position => $path) $mobile->images()->create(['path' => trim($path), 'sort_order' => $position, 'is_primary' => $position === 0]);
-            $sync = [];
-            foreach ($specificationValues as $id => $value) if (trim((string) $value) !== '') $sync[$id] = ['value' => trim($value)];
-            $mobile->specifications()->sync($sync);
-            return $mobile;
-        });
+        unset($data['category_ids'], $data['gallery_uploads'], $data['image_upload'], $data['specifications']);
+
+        $newPaths = [];
+        $oldPrimaryPath = $mobile?->image;
+        try {
+            $primaryPath = $mainImage instanceof UploadedFile ? $mainImage->store('mobiles', 'public') : null;
+            if ($primaryPath) $newPaths[] = $primaryPath;
+            $galleryPaths = collect($galleryUploads)->map(function (UploadedFile $file) use (&$newPaths) {
+                $path = $file->store('mobiles/gallery', 'public');
+                $newPaths[] = $path;
+                return $path;
+            })->all();
+
+            $saved = DB::transaction(function () use ($data, $categoryIds, $galleryPaths, $specificationValues, $mobile, $primaryPath) {
+                $mobile ??= new Mobile();
+                $mobile->fill($data);
+                if ($primaryPath) $mobile->image = $primaryPath;
+                $mobile->save();
+                $mobile->tags()->sync($categoryIds);
+                $nextSortOrder = (int) $mobile->images()->max('sort_order') + 1;
+                foreach ($galleryPaths as $position => $path) {
+                    $mobile->images()->create(['path' => $path, 'sort_order' => $nextSortOrder + $position, 'is_primary' => false]);
+                }
+                $sync = [];
+                foreach ($specificationValues as $id => $value) if (trim((string) $value) !== '') $sync[$id] = ['value' => trim($value)];
+                $mobile->specifications()->sync($sync);
+                return $mobile;
+            });
+        } catch (\Throwable $exception) {
+            Storage::disk('public')->delete($newPaths);
+            throw $exception;
+        }
+
+        if ($mainImage instanceof UploadedFile && $oldPrimaryPath && !str_starts_with($oldPrimaryPath, 'http')) {
+            Storage::disk('public')->delete($oldPrimaryPath);
+        }
+
+        return $saved;
     }
 
-    public function delete(Mobile $mobile): void { $mobile->delete(); }
+    public function delete(Mobile $mobile): void
+    {
+        $paths = collect([$mobile->image])->merge($mobile->images()->pluck('path'))->filter()
+            ->reject(fn ($path) => str_starts_with($path, 'http://') || str_starts_with($path, 'https://'))->all();
+        Storage::disk('public')->delete($paths);
+        $mobile->delete();
+    }
 
     public function specificationsFor(Mobile $mobile): array
     {
@@ -98,7 +130,9 @@ class MobileRepository
         $data['pros'] = $mobile->pros ?? [];
         $data['cons'] = $mobile->cons ?? [];
         $data['tags'] = $mobile->tags->pluck('name')->all();
-        $data['gallery'] = $mobile->images->pluck('path')->prepend($mobile->image)->filter()->values()->all() ?: [$mobile->image];
+        $imagePaths = collect([$mobile->image])->merge($mobile->images->pluck('path'))->filter()->unique()->values();
+        $data['image'] = $this->publicImageUrl($mobile->image);
+        $data['gallery'] = $imagePaths->map(fn ($path) => $this->publicImageUrl($path))->all();
         $data['specs'] = [];
         $data['aiSummary'] = $mobile->ai_summary ?? '';
         $data['specs'] = $mobile->specifications->mapWithKeys(fn ($spec) => [$spec->key => $spec->pivot->value])->all();
@@ -107,5 +141,13 @@ class MobileRepository
             'text' => $comment->body, 'date' => $comment->created_at?->format('Y-m-d'),
         ])->values()->all();
         return $data;
+    }
+
+    private function publicImageUrl(?string $path): ?string
+    {
+        if (!$path) return null;
+        return str_starts_with($path, 'http://') || str_starts_with($path, 'https://')
+            ? $path
+            : Storage::disk('public')->url($path);
     }
 }

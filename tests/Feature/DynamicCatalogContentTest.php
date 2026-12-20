@@ -8,6 +8,8 @@ use App\Models\Specification;
 use App\Models\Comment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -28,22 +30,53 @@ function makeDynamicMobile(array $overrides = []): Mobile
 }
 
 test('mobile admin persists gallery and specification values', function () {
+    Storage::fake('public');
     $brand = Brand::firstOrCreate(['slug' => 'test-brand'], ['name' => 'Test Brand']);
     $category = Category::firstOrCreate(['slug' => 'camera'], ['name' => 'Camera']);
     $spec = Specification::create(['group' => 'Display', 'key' => 'Panel type', 'slug' => 'display-panel-type', 'type' => 'Text']);
 
     $this->post(route('admin.mobiles.store'), [
         'brand_id' => $brand->id, 'model' => 'Phone Two', 'price' => 80000, 'status' => 'Latest',
-        'network' => '5G', 'image' => 'https://example.com/main.jpg', 'gallery_urls' => "https://example.com/main.jpg\nhttps://example.com/back.jpg",
+        'network' => '5G', 'image_upload' => UploadedFile::fake()->create('main.png', 20, 'image/png'),
+        'gallery_uploads' => [UploadedFile::fake()->create('back.jpg', 20, 'image/jpeg')],
         'category_ids' => [$category->id], 'specifications' => [$spec->id => 'AMOLED'], 'pros' => "Bright screen\nFast",
         'is_published' => 1,
     ])->assertRedirect(route('admin.mobiles'));
 
     $mobile = Mobile::where('slug', 'test-brand-phone-two')->firstOrFail();
-    expect($mobile->images)->toHaveCount(2)
+    Storage::disk('public')->assertExists($mobile->image);
+    Storage::disk('public')->assertExists($mobile->images->first()->path);
+    expect($mobile->image)->toStartWith('mobiles/')
+        ->and($mobile->images)->toHaveCount(1)
         ->and($mobile->tags->pluck('id')->all())->toContain($category->id)
         ->and($mobile->specifications->first()->pivot->value)->toBe('AMOLED')
         ->and($mobile->pros)->toBe(['Bright screen', 'Fast']);
+});
+
+test('mobile edits preserve existing images unless files are uploaded and remove replaced primary files', function () {
+    Storage::fake('public');
+    $mobile = makeDynamicMobile(['image' => 'mobiles/old-main.jpg']);
+    Storage::disk('public')->put('mobiles/old-main.jpg', 'old image');
+    Storage::disk('public')->put('mobiles/gallery/kept.jpg', 'existing gallery image');
+    $mobile->images()->create(['path' => 'mobiles/gallery/kept.jpg', 'sort_order' => 0]);
+
+    $this->put(route('admin.mobiles.update', $mobile), [
+        'brand_id' => $mobile->brand_id, 'model' => $mobile->model, 'slug' => $mobile->slug, 'price' => 50000, 'status' => 'Latest',
+    ])->assertRedirect(route('admin.mobiles'));
+    expect($mobile->fresh()->image)->toBe('mobiles/old-main.jpg')
+        ->and($mobile->fresh()->images)->toHaveCount(1);
+
+    $this->put(route('admin.mobiles.update', $mobile), [
+        'brand_id' => $mobile->brand_id, 'model' => $mobile->model, 'slug' => $mobile->slug, 'price' => 50000, 'status' => 'Latest',
+        'image_upload' => UploadedFile::fake()->create('replacement.webp', 20, 'image/webp'),
+        'gallery_uploads' => [UploadedFile::fake()->create('new-angle.png', 20, 'image/png')],
+    ])->assertRedirect(route('admin.mobiles'));
+
+    $updated = $mobile->fresh();
+    expect($updated->image)->not->toBe('mobiles/old-main.jpg')
+        ->and($updated->images)->toHaveCount(2);
+    Storage::disk('public')->assertMissing('mobiles/old-main.jpg');
+    Storage::disk('public')->assertExists('mobiles/gallery/kept.jpg');
 });
 
 test('public review submission is pending until an admin approves it', function () {

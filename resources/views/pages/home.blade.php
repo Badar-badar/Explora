@@ -498,7 +498,7 @@
         @foreach ($blogs as $blog)
             <div class="col-md-4">
                 <a href="{{ route('reviews.show', ['slug' => $blog->slug]) }}" class="blog-card">
-                    <img src="{{ $blog->cover_image }}" alt="{{ $blog->title }}">
+                    <img src="{{ $blog->cover_image_url }}" alt="{{ $blog->title }}">
                     <span class="d-block p-4">
                         <span class="badge-ui secondary mb-2">{{ $blog->category }}</span>
                         <strong class="blog-title">{{ $blog->title }}</strong>

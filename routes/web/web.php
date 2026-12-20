@@ -98,7 +98,7 @@ Route::get('/reviews/{slug}', function (string $slug) {
     return view('pages.review-detail', [
         'title' => $article->title,
         'metaDescription' => $article->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($article->content), 155),
-        'metaImage' => $article->cover_image,
+        'metaImage' => $article->cover_image_url,
         'ogType' => 'article',
         'article' => $article,
     ]);

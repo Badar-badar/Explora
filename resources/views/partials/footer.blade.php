@@ -33,7 +33,7 @@
         <div class="row g-5">
             <div class="col-md-5">
                 <div class="d-flex align-items-center gap-2">
-                    <span class="brand-mark"><i class="bi bi-compass"></i></span>
+                    <span class="brand-mark"><img src="{{ asset('images/explora-mark.svg') }}" alt=""></span>
                     <span>
                         <span class="d-block font-display fw-bold fs-5 lh-1">{{ $siteSettings['site_name'] ?? 'Explora' }}</span>
                         <span class="brand-kicker">mobile intelligence</span>

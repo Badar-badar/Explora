@@ -218,3 +218,29 @@
 - Moved sample catalog/content setup to DemoContentSeeder, which refuses to run in production; AiPromptSeeder also refuses direct production execution.
 - Updated feature tests to seed demo fixtures explicitly and verified the default seeder creates no brands, phones, or sample guides.
 - Full suite passed: 57 tests, 293 assertions. PHP syntax checks passed for the seeders. Test run used a temporary process-only APP_KEY because the local `.env` has no configured key; no environment file was changed.
+
+### 2026-12-20 — Brands navigation dropdown visibility
+
+- Traced the Brands dropdown markup and found the header navigation's horizontal auto-overflow clipped its absolutely positioned dropdown menu.
+- Changed the desktop navigation overflow to visible so the dropdown can render outside the nav row.
+- `npm run build` passed after rerunning outside the sandbox; no browser automation check was available.
+
+### 2026-12-20 — Explora logo
+
+- Created a custom SVG compass mark in the site's blue-to-teal palette and applied it to the public header, mobile menu, footer, Admin sidebar, and browser favicon.
+- Kept the site name as editable text next to the logo mark.
+- Full suite passed: 57 tests, 293 assertions. Vite production asset build passed after rerunning outside the sandbox.
+
+### 2026-12-20 — Mobile image uploads
+
+- Replaced mobile image URL fields with required main-image upload on create and optional main-image replacement plus multiple gallery uploads on edit.
+- Added JPEG, PNG, and WebP validation with 5 MB per-file and 10 gallery-file limits. Stored uploads on Laravel's public disk and converted local storage paths to public URLs for catalog rendering.
+- Edit forms show current images; updates preserve existing images, append uploaded gallery files, and remove the previous primary file only after a successful replacement. Mobile deletion removes its locally stored image files. Brand file upload flow remains unchanged.
+- Added upload feature coverage for file persistence, gallery additions, and preservation/removal behavior. Full suite passed: 58 tests, 306 assertions. `php artisan storage:link` succeeded locally. No migration was needed.
+
+### 2026-12-20 — Blog cover image uploads
+
+- Replaced the blog cover URL field with an optional JPG, PNG, or WebP file upload, limited to 5 MB. Added multipart form handling and current cover preview with optional replacement.
+- Stored new covers on the public disk and added a cover-image URL accessor used across Admin and public blog pages, social metadata, and structured data. Existing remote cover URLs continue to render.
+- Replacements delete the old local cover after saving; deleting an article removes its local cover file. Added feature coverage for upload, retention, replacement, and deletion.
+- Full suite passed: 58 tests, 315 assertions. PHP lint and Blade view caching passed; tracked compiled Blade artifacts were restored after caching. No migration was needed.

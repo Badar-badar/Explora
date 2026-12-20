@@ -19,7 +19,8 @@ class StoreArticleRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'], 'slug' => ['required', 'string', 'alpha_dash', 'max:255', 'unique:articles,slug'],
             'category' => ['required', 'string', 'max:100'], 'excerpt' => ['nullable', 'string', 'max:500'],
-            'content' => ['required', 'string'], 'cover_image' => ['nullable', 'url', 'max:2048'],
+            'content' => ['required', 'string'],
+            'cover_image_upload' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'status' => ['required', 'in:Draft,Active'],
         ];
     }
